@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Download, ShieldCheck, Zap, FileBox, HardDrive, Calendar } from 'lucide-react';
 import { formatBytes, formatDate } from '@/lib/utils';
@@ -17,11 +19,22 @@ const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export function DownloadCard({ product, category }: DownloadCardProps) {
   const reduce = useReducedMotion();
   const { spawn, node: ripple } = useRipple();
+  const router = useRouter();
+  const [downloads, setDownloads] = useState(product.downloadCount);
+
+  // keep in sync when the server sends a fresh value (router.refresh)
+  useEffect(() => setDownloads(product.downloadCount), [product.downloadCount]);
+
+  const handleDownloadClick = () => {
+    // show the new count immediately, then pull the real value from the DB
+    setDownloads((n) => n + 1);
+    window.setTimeout(() => router.refresh(), 2000);
+  };
 
   const specs = [
     { icon: FileBox, label: 'Format', value: (product.fileType.split('/')[1] || product.fileType).toUpperCase() },
     { icon: HardDrive, label: 'File Size', value: formatBytes(product.fileSize) },
-    { icon: Download, label: 'Total Downloads', value: product.downloadCount.toLocaleString(), accent: true },
+    { icon: Download, label: 'Total Downloads', value: downloads.toLocaleString(), accent: true },
     { icon: Calendar, label: 'Released', value: formatDate(product.createdAt) },
   ];
 
@@ -59,6 +72,7 @@ export function DownloadCard({ product, category }: DownloadCardProps) {
         <a
           href={`/api/download/${product.id}`}
           onPointerDown={spawn}
+          onClick={handleDownloadClick}
           className="group/btn relative flex h-16 w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-lime px-6 font-heading text-base font-bold uppercase tracking-wider text-bg-0 shadow-[0_0_0_1px_rgb(var(--lime)),0_14px_44px_-10px_rgb(var(--lime)/0.8)] transition-shadow duration-500 hover:shadow-[0_0_0_1px_rgb(var(--lime)),0_18px_60px_-6px_rgb(var(--lime)/0.95)] focus:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-4 focus-visible:ring-offset-bg-1"
         >
           {ripple}

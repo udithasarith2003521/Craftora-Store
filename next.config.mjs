@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    // always fetch fresh server data (e.g. download counts) on client navigation
+    staleTimes: { dynamic: 0 },
+  },
   images: {
     remotePatterns: [
       {

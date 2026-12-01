@@ -2,83 +2,272 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   CRAFTORA DESIGN TOKENS — edit this block to retheme the whole site.
+   Colours are "R G B" channels so Tailwind can apply opacity (e.g. bg-lime/20).
+   ========================================================================== */
 :root {
-  --background: #020617;
-  --foreground: #f1f5f9;
+  /* Surfaces */
+  --bg-0: 5 5 5;          /* #050505 page */
+  --bg-1: 10 10 10;       /* #0A0A0A panels */
+  --bg-2: 17 17 17;       /* #111111 raised */
+  --bg-3: 24 24 24;       /* #181818 inputs / hover */
+
+  /* Accent */
+  --lime: 198 255 0;      /* #C6FF00 primary accent */
+  --lime-soft: 163 230 53;/* #A3E635 secondary accent */
+
+  /* Text (all pass WCAG AA on --bg-0) */
+  --txt-0: 245 245 245;   /* headings / body */
+  --txt-1: 176 176 176;   /* secondary */
+  --txt-2: 138 138 138;   /* muted labels */
+
+  /* Lines & status */
+  --line: 255 255 255;
+  --danger: 255 77 77;
+  --warning: 255 184 0;
+
+  /* Radius scale */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  /* Motion */
+  --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 3D hero object colours (read by Scene3D) */
+  --scene-rim: #c6ff00;
+  --scene-body: #0b0b0b;
+}
+
+html {
+  background-color: rgb(var(--bg-0));
+  color: rgb(var(--txt-0));
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
-  background-color: #020617;
-  color: #f1f5f9;
+  background-color: rgb(var(--bg-0));
+  color: rgb(var(--txt-0));
   font-family: var(--font-sans), system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Futuristic background grid */
-.bg-cyber-grid {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(37, 99, 235, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+h1,
+h2,
+h3,
+.font-heading {
+  letter-spacing: -0.03em;
 }
 
-/* Glassmorphism */
-.glass-panel {
-  background: rgba(3, 11, 31, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(37, 99, 235, 0.2);
+/* Subtle procedural grain */
+.bg-noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.055'/%3E%3C/svg%3E");
 }
 
-.glass-panel-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+/* Blueprint grid */
+.bg-blueprint-grid {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgb(var(--line) / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--line) / 0.035) 1px, transparent 1px);
 }
 
-.glass-panel-hover:hover {
-  background: rgba(6, 24, 60, 0.85);
-  border-color: rgba(34, 211, 238, 0.5);
-  box-shadow: 0 0 25px rgba(0, 180, 255, 0.25);
+@layer components {
+  /* Layered glass panel with a 1px gradient border that catches lime light */
+  .glass-panel {
+    position: relative;
+    background:
+      linear-gradient(180deg, rgb(var(--line) / 0.035), rgb(var(--line) / 0.01)) padding-box,
+      rgb(var(--bg-1) / 0.72) padding-box;
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgb(var(--line) / 0.08);
+    box-shadow:
+      inset 0 1px 0 rgb(var(--line) / 0.06),
+      0 16px 48px rgb(0 0 0 / 0.6);
+  }
+
+  .glass-panel-lime {
+    position: relative;
+    background: rgb(var(--bg-1) / 0.78);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgb(var(--lime) / 0.35);
+    box-shadow:
+      inset 0 1px 0 rgb(var(--lime) / 0.12),
+      0 16px 48px rgb(0 0 0 / 0.7),
+      0 0 24px rgb(var(--lime) / 0.08);
+  }
+
+  /* Gradient hairline border (masked) — add to any rounded element */
+  .border-gradient {
+    position: relative;
+  }
+  .border-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      rgb(var(--lime) / 0.55),
+      rgb(var(--line) / 0.08) 30%,
+      rgb(var(--line) / 0.04) 70%,
+      rgb(var(--lime) / 0.25)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Form controls (admin + store) */
+  .field {
+    @apply w-full rounded-xl border border-line bg-bg-2/80 px-4 py-3 text-sm text-txt-0 placeholder:text-txt-2 transition-all duration-200;
+  }
+  .field:hover {
+    border-color: rgb(var(--line) / 0.16);
+  }
+  .field:focus {
+    outline: none;
+    border-color: rgb(var(--lime) / 0.7);
+    box-shadow: 0 0 0 3px rgb(var(--lime) / 0.15);
+  }
+
+  .label-mono {
+    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-txt-2;
+  }
 }
 
-/* Glow effects */
-.glow-cyan {
-  text-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+.glow-lime {
+  text-shadow: 0 0 18px rgb(var(--lime) / 0.45);
 }
 
-.glow-blue {
-  text-shadow: 0 0 15px rgba(37, 99, 235, 0.6);
+/* Animated lime gradient sweep for headline words */
+.text-lime-sweep {
+  background-image: linear-gradient(
+    100deg,
+    rgb(var(--lime-soft)) 0%,
+    rgb(var(--lime)) 30%,
+    #f4ffd0 45%,
+    rgb(var(--lime)) 60%,
+    rgb(var(--lime-soft)) 100%
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lime-shimmer 5s linear infinite;
 }
 
-/* Custom futuristic scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+@keyframes lime-shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -50% center;
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: #020617;
+.animate-lime-shimmer {
+  background-size: 200% auto;
+  animation: lime-shimmer 4s linear infinite;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #1e3a8a;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #2563eb;
-}
-
-/* Animation utilities */
-@keyframes pulse-slow {
-  0%, 100% {
-    opacity: 0.3;
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
   }
   50% {
-    opacity: 0.7;
+    transform: translateY(-14px);
   }
 }
 
-.animate-pulse-slow {
-  animation: pulse-slow 6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+@keyframes grid-drift {
+  to {
+    background-position: 0 48px, 48px 0;
+  }
+}
+
+@keyframes ripple {
+  to {
+    transform: translate(-50%, -50%) scale(60);
+    opacity: 0;
+  }
+}
+
+/* Marquee pause on hover */
+.marquee-track:hover .animate-marquee,
+.marquee-track:focus-within .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Accessible lime focus rings */
+:focus-visible {
+  outline: 2px solid rgb(var(--lime));
+  outline-offset: 2px;
+}
+
+/* Native select options on dark */
+select option {
+  background: rgb(var(--bg-2));
+  color: rgb(var(--txt-0));
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgb(var(--bg-0));
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--bg-3));
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--lime));
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+::selection {
+  background: rgb(var(--lime));
+  color: rgb(var(--bg-0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

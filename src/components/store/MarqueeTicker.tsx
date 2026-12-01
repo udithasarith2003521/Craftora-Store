@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { Zap, ShieldCheck, HardDrive, Sparkles, Terminal, Flame } from 'lucide-react';
 
 const TICKER_ITEMS = [
@@ -12,41 +11,43 @@ const TICKER_ITEMS = [
   { icon: Flame, text: 'ZERO DOWNLOAD BANDWIDTH LIMITS' },
 ];
 
+/** Infinite marquee on a lime-edged glass strip. Pauses on hover/focus; static with reduced motion. */
 export function MarqueeTicker() {
-  return (
-    <div className="relative w-full overflow-hidden border-y border-border-subtle/80 bg-background-deep/60 backdrop-blur-md py-3.5">
-      {/* Side gradient fade masks */}
-      <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-20 bg-gradient-to-r from-background-deep to-transparent" />
-      <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-20 bg-gradient-to-l from-background-deep to-transparent" />
+  const items = [...TICKER_ITEMS, ...TICKER_ITEMS];
 
-      {/* Infinite scrolling track */}
-      <motion.div
-        className="flex w-max items-center gap-10 select-none"
-        animate={{ x: ['0%', '-50%'] }}
-        transition={{
-          repeat: Infinity,
-          ease: 'linear',
-          duration: 30,
-        }}
-        whileHover={{ animationPlayState: 'paused' }}
+  return (
+    <div className="relative px-3 sm:px-6 lg:px-8" style={{ perspective: 900 }}>
+      <div
+        className="marquee-track glass-panel relative mx-auto max-w-7xl overflow-hidden rounded-2xl py-4 [transform:rotateX(8deg)] shadow-[0_30px_60px_-30px_rgb(var(--lime)/0.35)]"
       >
-        {/* Repeat list twice for seamless infinite loop */}
-        {[...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={idx}
-              className="flex items-center gap-3 text-xs font-mono font-medium tracking-widest uppercase text-text-secondary/80 hover:text-cyan-accent transition-colors"
-            >
-              <span className="flex items-center justify-center w-5 h-5 rounded-md bg-cyan-accent/10 border border-cyan-accent/25 text-cyan-accent shadow-neon-blue">
-                <Icon className="w-3 h-3" />
-              </span>
-              <span>{item.text}</span>
-              <span className="text-cyan-accent/30 font-bold ml-4">•</span>
-            </div>
-          );
-        })}
-      </motion.div>
+        {/* lime edges */}
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-lime/30 to-transparent" />
+
+        {/* fade masks */}
+        <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-20 bg-gradient-to-r from-bg-1 to-transparent sm:w-32" />
+        <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-20 bg-gradient-to-l from-bg-1 to-transparent sm:w-32" />
+
+        <div
+          className="flex w-max select-none items-center motion-safe:animate-marquee"
+          style={{ ['--marquee-duration' as string]: '38s' }}
+        >
+          {items.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={idx}
+                aria-hidden={idx >= TICKER_ITEMS.length}
+                className="flex items-center gap-3 px-6 font-mono text-xs font-medium uppercase tracking-[0.2em] text-txt-1 transition-colors hover:text-txt-0"
+              >
+                <Icon className="h-3.5 w-3.5 text-lime" />
+                <span>{item.text}</span>
+                <span className="ml-6 h-1 w-1 rotate-45 bg-lime/60" />
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

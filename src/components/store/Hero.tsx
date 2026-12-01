@@ -1,7 +1,11 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Sparkles, Terminal, DownloadCloud, ShieldCheck, Cpu } from 'lucide-react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { Cpu, DownloadCloud, Search, ShieldCheck, X } from 'lucide-react';
+import { HeroVisual } from '@/components/store/HeroVisual';
+import { CountUp } from '@/components/ui/CountUp';
+import { TiltCard } from '@/components/store/TiltCard';
 
 interface HeroProps {
   totalProducts: number;
@@ -10,196 +14,174 @@ interface HeroProps {
   onSearchChange: (query: string) => void;
 }
 
-// Easing curve inspired by Grilled Pixels / Awwwards
-const easeSmooth = [0.16, 1, 0.3, 1];
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const LINE_1 = ['DIGITAL', 'ARTIFACTS', 'FOR', 'THE'];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.1,
+function Word({ children, delay, reduce }: { children: React.ReactNode; delay: number; reduce: boolean }) {
+  return (
+    <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+      <motion.span
+        className="inline-block"
+        initial={reduce ? { opacity: 0 } : { y: '110%', rotateX: -40, opacity: 0 }}
+        animate={{ y: '0%', rotateX: 0, opacity: 1 }}
+        transition={{ duration: 0.9, ease: EASE, delay }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+export function Hero({ totalProducts, totalDownloads, searchQuery, onSearchChange }: HeroProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const reduce = Boolean(useReducedMotion());
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end start'],
+  });
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0.2]);
+
+  const stats = [
+    {
+      icon: Cpu,
+      label: 'Verified Assets',
+      node: <CountUp value={totalProducts} suffix={totalProducts > 0 ? '+' : ''} />,
     },
-  },
-};
-
-const itemFadeUp = {
-  hidden: { opacity: 0, y: 30, filter: 'blur(8px)' },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: {
-      duration: 0.85,
-      ease: easeSmooth,
+    {
+      icon: DownloadCloud,
+      label: 'Total Downloads',
+      node: <CountUp value={totalDownloads} />,
     },
-  },
-};
-
-export function Hero({
-  totalProducts,
-  totalDownloads,
-  searchQuery,
-  onSearchChange,
-}: HeroProps) {
-  const { scrollY } = useScroll();
-
-  // Scroll parallax transforms
-  const heroContentY = useTransform(scrollY, [0, 500], [0, 100]);
-  const heroOpacity = useTransform(scrollY, [0, 400], [1, 0.2]);
-  const orbsY = useTransform(scrollY, [0, 500], [0, -80]);
+    {
+      icon: ShieldCheck,
+      label: 'Direct Links',
+      node: <CountUp value={100} suffix="%" />,
+    },
+  ];
 
   return (
-    <section className="relative overflow-hidden py-18 sm:py-26 border-b border-border-subtle bg-radial-glow">
-      {/* Ambient Breathing Glow Orbs with Scroll Parallax */}
-      <motion.div
-        style={{ y: orbsY }}
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[650px] h-[350px] bg-primary/20 blur-[130px] rounded-full"
-        animate={{
-          scale: [1, 1.15, 1],
-          opacity: [0.25, 0.45, 0.25],
-        }}
-        transition={{
-          duration: 9,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
-      />
-      <motion.div
-        style={{ y: orbsY }}
-        className="pointer-events-none absolute top-1/3 -right-20 w-[400px] h-[300px] bg-cyan-accent/15 blur-[120px] rounded-full"
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.2, 0.35, 0.2],
-        }}
-        transition={{
-          duration: 11,
-          repeat: Infinity,
-          ease: 'easeInOut',
-          delay: 2,
-        }}
-      />
+    <section ref={containerRef} className="relative overflow-hidden pb-16 pt-10 sm:pb-24 sm:pt-16">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-6 lg:px-8">
+        {/* 3D centrepiece — behind text on mobile, right column on desktop */}
+        <HeroVisual className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-40 sm:h-[520px] lg:pointer-events-auto lg:relative lg:order-2 lg:h-[600px] lg:opacity-100" />
 
-      <motion.div
-        style={{ y: heroContentY, opacity: heroOpacity }}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* Floating Glowing Cyber Badge */}
-        <motion.div variants={itemFadeUp} className="inline-block mb-6">
+        <motion.div
+          style={reduce ? undefined : { y: textY, opacity: fade }}
+          className="relative z-10 text-center lg:order-1 lg:text-left"
+        >
           <motion.div
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyan-accent/35 bg-background-surface/80 backdrop-blur-md shadow-neon-blue cursor-default"
-            animate={{
-              y: [-4, 4, -4],
-            }}
-            transition={{
-              duration: 5,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: EASE }}
+            className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-line bg-bg-1/70 py-1.5 pl-1.5 pr-4 backdrop-blur-md"
           >
-            <Sparkles className="w-3.5 h-3.5 text-cyan-accent animate-pulse" />
-            <span className="text-xs font-mono font-medium text-cyan-accent tracking-widest uppercase">
-              Next-Gen Digital Distribution
+            <span className="rounded-full bg-lime px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-bg-0">
+              New
+            </span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-txt-1">
+              Next-gen digital distribution
             </span>
           </motion.div>
-        </motion.div>
 
-        {/* Main Kinetic Title */}
-        <motion.h1
-          variants={itemFadeUp}
-          className="font-heading text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-text-primary mb-6"
-        >
-          <span className="inline-block">DIGITAL ARTIFACTS FOR THE</span> <br />
-          <span className="inline-block bg-gradient-to-r from-primary-light via-cyan-accent to-white bg-clip-text text-transparent glow-cyan">
-            CYBERNETIC AGE
-          </span>
-        </motion.h1>
+          <h1
+            className="font-heading text-[2.6rem] font-bold leading-[0.95] tracking-tightest text-txt-0 sm:text-6xl lg:text-[5.2rem]"
+            style={{ perspective: 600 }}
+          >
+            <span className="sr-only">Digital artifacts for the cybernetic age</span>
+            <span aria-hidden>
+              {LINE_1.map((w, i) => (
+                <span key={w}>
+                  <Word delay={0.1 + i * 0.08} reduce={reduce}>
+                    {w}
+                  </Word>{' '}
+                </span>
+              ))}
+              <br />
+              <Word delay={0.45} reduce={reduce}>
+                <span className="text-lime-sweep">CYBERNETIC</span>
+              </Word>{' '}
+              <Word delay={0.53} reduce={reduce}>
+                <span className="text-lime-sweep">AGE</span>
+              </Word>
+            </span>
+          </h1>
 
-        {/* Subtitle */}
-        <motion.p
-          variants={itemFadeUp}
-          className="max-w-2xl mx-auto text-base sm:text-lg text-text-secondary leading-relaxed mb-10"
-        >
-          Discover high-performance software utilities, game assets, developer libraries, and cyber UI kits. Instantly accessible with one-click direct downloads.
-        </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.65 }}
+            className="mx-auto mt-7 max-w-xl text-base leading-relaxed text-txt-1 sm:text-lg lg:mx-0"
+          >
+            Discover high-performance software utilities, game assets, developer libraries, and cyber UI kits.
+            Instantly accessible with one-click direct downloads.
+          </motion.p>
 
-        {/* Search Bar Input */}
-        <motion.div variants={itemFadeUp} className="max-w-xl mx-auto relative mb-12">
-          <div className="relative flex items-center group">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search assets, tools, templates, or formats..."
-              className="w-full px-5 py-4 pl-12 rounded-xl bg-background-surface/90 border border-border-subtle group-hover:border-cyan-accent/50 focus:border-cyan-accent focus:shadow-neon-cyan focus:outline-none text-text-primary placeholder:text-text-muted text-sm backdrop-blur-md transition-all font-sans"
-            />
-            <div className="absolute left-4 text-cyan-accent group-focus-within:scale-110 transition-transform">
-              <Terminal className="w-5 h-5" />
+          {/* Search */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.75 }}
+            className="group relative mx-auto mt-9 max-w-xl lg:mx-0"
+          >
+            <div className="absolute -inset-px rounded-2xl bg-gradient-to-r from-lime/0 via-lime/40 to-lime/0 opacity-0 blur-md transition-opacity duration-500 group-focus-within:opacity-100" />
+            <div className="glass-panel relative flex items-center rounded-2xl">
+              <Search className="pointer-events-none absolute left-5 h-5 w-5 text-txt-2 transition-colors group-focus-within:text-lime" />
+              <label htmlFor="store-search" className="sr-only">
+                Search products
+              </label>
+              <input
+                id="store-search"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search assets, tools, templates, or formats…"
+                className="h-16 w-full rounded-2xl bg-transparent pl-14 pr-24 text-[15px] text-txt-0 placeholder:text-txt-2 focus:outline-none"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  className="absolute right-4 inline-flex items-center gap-1 rounded-full border border-line bg-bg-2 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-txt-1 hover:text-lime"
+                >
+                  <X className="h-3 w-3" /> Clear
+                </button>
+              ) : (
+                <kbd className="pointer-events-none absolute right-4 hidden rounded-md border border-line bg-bg-0 px-2 py-1 font-mono text-[10px] text-txt-2 sm:block">
+                  press <span className="text-lime">/</span>
+                </kbd>
+              )}
             </div>
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => onSearchChange('')}
-                className="absolute right-4 text-xs font-mono text-text-muted hover:text-cyan-accent transition-colors"
+          </motion.div>
+
+          {/* Stats — 3D glass cards with count-up */}
+          <div className="mx-auto mt-10 grid max-w-xl grid-cols-3 gap-3 sm:gap-4 lg:mx-0">
+            {stats.map(({ icon: Icon, label, node }, i) => (
+              <motion.div
+                key={label}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 30, rotateX: 25 }}
+                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                viewport={{ once: true, margin: '-20px' }}
+                transition={{ duration: 0.8, ease: EASE, delay: 0.85 + i * 0.1 }}
+                style={{ transformPerspective: 800 }}
               >
-                CLEAR
-              </button>
-            )}
+                <TiltCard max={10} className="rounded-2xl">
+                  <div className="glass-panel border-gradient rounded-2xl px-3 py-4 text-left sm:px-5 sm:py-5">
+                    <Icon className="mb-3 h-4 w-4 text-lime" />
+                    <div className="font-heading text-2xl font-semibold tracking-tight text-txt-0 sm:text-3xl">
+                      {node}
+                    </div>
+                    <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-txt-2 sm:text-[10px]">
+                      {label}
+                    </div>
+                  </div>
+                </TiltCard>
+              </motion.div>
+            ))}
           </div>
         </motion.div>
-
-        {/* Stats Counter Strip */}
-        <motion.div
-          variants={itemFadeUp}
-          className="grid grid-cols-3 max-w-2xl mx-auto gap-4 p-4 rounded-2xl glass-panel border border-border-subtle/80 shadow-neon-blue"
-        >
-          <motion.div
-            className="text-center group"
-            whileHover={{ y: -2 }}
-            transition={{ type: 'spring', stiffness: 400 }}
-          >
-            <div className="font-heading text-2xl sm:text-3xl font-bold text-cyan-accent group-hover:scale-105 transition-transform">
-              {totalProducts > 0 ? `${totalProducts}+` : '0'}
-            </div>
-            <div className="text-[11px] sm:text-xs font-mono text-text-muted uppercase tracking-wider flex items-center justify-center gap-1.5 mt-1">
-              <Cpu className="w-3.5 h-3.5 text-primary-light" />
-              <span>Verified Assets</span>
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="text-center border-x border-border-subtle/80 group"
-            whileHover={{ y: -2 }}
-            transition={{ type: 'spring', stiffness: 400 }}
-          >
-            <div className="font-heading text-2xl sm:text-3xl font-bold text-primary-light group-hover:scale-105 transition-transform">
-              {totalDownloads > 0 ? totalDownloads.toLocaleString() : '0'}
-            </div>
-            <div className="text-[11px] sm:text-xs font-mono text-text-muted uppercase tracking-wider flex items-center justify-center gap-1.5 mt-1">
-              <DownloadCloud className="w-3.5 h-3.5 text-cyan-accent" />
-              <span>Total Downloads</span>
-            </div>
-          </motion.div>
-
-          <motion.div
-            className="text-center group"
-            whileHover={{ y: -2 }}
-            transition={{ type: 'spring', stiffness: 400 }}
-          >
-            <div className="font-heading text-2xl sm:text-3xl font-bold text-emerald-400 group-hover:scale-105 transition-transform">
-              100%
-            </div>
-            <div className="text-[11px] sm:text-xs font-mono text-text-muted uppercase tracking-wider flex items-center justify-center gap-1.5 mt-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Direct Links</span>
-            </div>
-          </motion.div>
-        </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }

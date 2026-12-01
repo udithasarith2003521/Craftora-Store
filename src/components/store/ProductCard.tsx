@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Download, FileBox, Eye, Layers } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Download, FileBox, Layers } from 'lucide-react';
 import { formatBytes, formatImageUrl } from '@/lib/utils';
 import { TiltCard } from '@/components/store/TiltCard';
 import type { Product, Category } from '@/db/schema';
@@ -17,110 +17,107 @@ interface ProductCardProps {
 
 export function ProductCard({ product, category, index = 0 }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
-  const rawUrl = product.coverImageUrl && !product.coverImageUrl.startsWith('blob:')
-    ? product.coverImageUrl
-    : null;
+  const shouldReduceMotion = useReducedMotion();
+
+  const rawUrl =
+    product.coverImageUrl && !product.coverImageUrl.startsWith('blob:')
+      ? product.coverImageUrl
+      : null;
   const imageUrl = formatImageUrl(rawUrl || '');
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 35, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, margin: '-30px' }}
+      layout
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 50, rotateX: 14 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      viewport={{ once: true, margin: '-40px' }}
       transition={{
-        duration: 0.6,
-        delay: Math.min(index * 0.08, 0.4),
-        ease: [0.16, 1, 0.3, 1],
+        duration: 0.75,
+        delay: Math.min((index % 6) * 0.07, 0.35),
+        ease: [0.22, 1, 0.36, 1],
       }}
+      style={{ transformPerspective: 1000 }}
       className="w-full"
     >
-      <TiltCard>
-        <div className="group relative rounded-2xl glass-panel flex flex-col overflow-hidden border border-border-subtle/80 hover:border-cyan-accent/60 hover:shadow-[0_0_35px_rgba(34,211,238,0.25)] transition-all duration-300">
-          {/* Light Sheen Sweep Effect */}
-          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent pointer-events-none z-20" />
+      <TiltCard className="rounded-2xl">
+        <article className="group glass-panel relative flex h-full flex-col overflow-hidden rounded-2xl transition-[box-shadow,border-color] duration-500 hover:border-lime/40 hover:shadow-[0_40px_80px_-30px_rgb(0_0_0/0.95),0_0_40px_-10px_rgb(var(--lime)/0.35)]">
+          {/* top lime edge appears on hover */}
+          <div className="absolute inset-x-6 top-0 z-20 h-px bg-gradient-to-r from-transparent via-lime to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
-          {/* Cover Image Container */}
+          {/* Cover */}
           <Link
             href={`/product/${product.slug}`}
-            className="relative aspect-video w-full overflow-hidden bg-background-elevated block"
+            className="relative block aspect-video w-full overflow-hidden bg-bg-2"
+            tabIndex={-1}
+            aria-hidden
           >
             {imageUrl && !imgError ? (
               <Image
                 src={imageUrl}
                 alt={product.title}
                 fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover transition-transform duration-[900ms] ease-expo group-hover:scale-[1.08]"
                 onError={() => setImgError(true)}
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-background-elevated text-text-muted">
-                <Layers className="w-12 h-12 stroke-[1.2]" />
+              <div className="flex h-full w-full items-center justify-center bg-bg-2 text-txt-2">
+                <Layers className="h-12 w-12 stroke-[1.2]" />
               </div>
             )}
 
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-85" />
+            <div className="absolute inset-0 bg-gradient-to-t from-bg-1 via-bg-1/10 to-transparent" />
 
-            {/* Category Badge */}
             {category && (
-              <div className="absolute top-3 left-3 z-10">
-                <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium uppercase tracking-wider bg-background-deep/85 text-cyan-accent border border-cyan-accent/30 backdrop-blur-md group-hover:border-cyan-accent/60 transition-colors">
-                  {category.name}
-                </span>
-              </div>
+              <span className="absolute left-3 top-3 z-10 rounded-full border border-line bg-bg-0/75 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-txt-0 backdrop-blur-md">
+                {category.name}
+              </span>
             )}
-
-            {/* Version Badge */}
             {product.version && (
-              <div className="absolute top-3 right-3 z-10">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-primary/40 text-text-primary border border-primary/40 backdrop-blur-md">
-                  v{product.version}
-                </span>
-              </div>
+              <span className="absolute right-3 top-3 z-10 rounded-full border border-line bg-bg-0/75 px-2 py-1 font-mono text-[10px] text-lime backdrop-blur-md">
+                v{product.version}
+              </span>
             )}
           </Link>
 
-          {/* Product Content */}
-          <div className="p-5 flex-1 flex flex-col justify-between relative z-10">
+          {/* Body */}
+          <div className="relative z-10 flex flex-1 flex-col justify-between p-5">
             <div>
-              <Link href={`/product/${product.slug}`}>
-                <h3 className="font-heading text-lg sm:text-xl font-bold text-text-primary group-hover:text-cyan-accent transition-colors line-clamp-1">
+              <Link
+                href={`/product/${product.slug}`}
+                className="focus:outline-none after:absolute after:inset-0 after:z-0 after:content-[''] focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-lime"
+              >
+                <h3 className="line-clamp-1 font-heading text-lg font-semibold tracking-tight text-txt-0 transition-colors group-hover:text-lime sm:text-xl">
                   {product.title}
                 </h3>
               </Link>
-              <p className="mt-2 text-xs text-text-secondary line-clamp-2 leading-relaxed">
-                {product.description}
-              </p>
+              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-txt-1">{product.description}</p>
             </div>
 
-            {/* Meta stats & CTA */}
-            <div className="mt-5 pt-4 border-t border-border-subtle/80 flex items-center justify-between">
-              <div className="flex items-center gap-3 text-xs font-mono text-text-muted">
-                <span className="flex items-center gap-1 text-cyan-accent" title="File Size">
-                  <FileBox className="w-3.5 h-3.5" />
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
+              <div className="flex items-center gap-3 font-mono text-[11px] text-txt-2">
+                <span className="flex items-center gap-1" title="File Size">
+                  <FileBox className="h-3.5 w-3.5 text-lime" />
                   {formatBytes(product.fileSize)}
                 </span>
-                <span>•</span>
                 <span className="uppercase">{product.fileType.split('/')[1] || product.fileType}</span>
-                <span>•</span>
                 <span className="flex items-center gap-1" title="Downloads">
-                  <Download className="w-3.5 h-3.5 text-text-secondary" />
+                  <Download className="h-3.5 w-3.5" />
                   {product.downloadCount}
                 </span>
               </div>
 
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Link
-                  href={`/product/${product.slug}`}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/20 hover:bg-cyan-blue-gradient text-cyan-accent hover:text-white border border-primary/30 hover:border-transparent text-xs font-semibold uppercase tracking-wider transition-all duration-200 shadow-neon-blue"
-                >
-                  <span>View</span>
-                  <Eye className="w-3.5 h-3.5" />
-                </Link>
-              </motion.div>
+              {/* CTA slides in on hover (always visible on touch) */}
+              <span
+                aria-hidden
+                className="pointer-events-none relative z-10 inline-flex items-center gap-1 rounded-full bg-lime px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-bg-0 shadow-[0_0_22px_-4px_rgb(var(--lime)/0.8)] transition-all duration-500 ease-expo [@media(hover:hover)]:translate-x-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-x-0 [@media(hover:hover)]:group-hover:opacity-100"
+              >
+                View <ArrowUpRight className="h-3.5 w-3.5" />
+              </span>
             </div>
           </div>
-        </div>
+        </article>
       </TiltCard>
     </motion.div>
   );

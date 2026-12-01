@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
-import { Rajdhani, Inter } from 'next/font/google';
+import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Toaster } from 'sonner';
-import { CursorSpotlight } from '@/components/store/CursorSpotlight';
 
-const rajdhani = Rajdhani({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-heading',
@@ -14,6 +13,13 @@ const rajdhani = Rajdhani({
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-sans',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
   display: 'swap',
 });
 
@@ -39,18 +45,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${rajdhani.variable} ${inter.variable} dark`}>
-      <body className="min-h-screen bg-background text-text-primary antialiased bg-cyber-grid selection:bg-cyan-accent selection:text-background">
-        {/* Interactive Cyber Cursor Spotlight */}
-        <CursorSpotlight />
-
-        {/* Ambient radial glows */}
-        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-primary/20 blur-[140px] rounded-full animate-pulse-slow" />
-          <div className="absolute top-1/3 -right-40 w-[600px] h-[400px] bg-cyan-accent/10 blur-[130px] rounded-full" />
-          <div className="absolute bottom-10 -left-40 w-[600px] h-[400px] bg-primary-light/10 blur-[130px] rounded-full" />
-        </div>
-
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
+    >
+      <body className="min-h-screen bg-bg-0 text-txt-0 antialiased">
         <div className="relative z-10 flex min-h-screen flex-col">
           {children}
         </div>
@@ -59,10 +58,12 @@ export default function RootLayout({
           position="bottom-right"
           toastOptions={{
             style: {
-              background: '#030b1f',
-              border: '1px solid rgba(34, 211, 238, 0.3)',
-              color: '#f1f5f9',
-              boxShadow: '0 0 20px rgba(37, 99, 235, 0.3)',
+              background: 'rgb(var(--bg-2) / 0.92)',
+              backdropFilter: 'blur(16px)',
+              border: '1px solid rgb(var(--lime) / 0.3)',
+              color: 'rgb(var(--txt-0))',
+              boxShadow: '0 12px 40px rgb(0 0 0 / 0.6), 0 0 20px rgb(var(--lime) / 0.12)',
+              fontFamily: 'var(--font-sans)',
             },
           }}
         />

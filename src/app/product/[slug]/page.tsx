@@ -9,6 +9,7 @@ import { Navbar } from '@/components/store/Navbar';
 import { Footer } from '@/components/store/Footer';
 import { GalleryLightbox } from '@/components/store/GalleryLightbox';
 import { DownloadCard } from '@/components/store/DownloadCard';
+import { PublicShell } from '@/components/store/PublicShell';
 import { formatBytes, formatDate } from '@/lib/utils';
 import {
   Download,
@@ -87,13 +88,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const relatedFiltered = related.filter((p: any) => p.id !== product.id).slice(0, 3);
 
   return (
-    <>
+    <PublicShell>
       <Navbar />
-      <main className="flex-1 py-10">
+      <main className="flex-1 pb-16 pt-8 sm:pt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb Navigation */}
-          <nav className="flex items-center gap-2 text-xs font-mono text-text-muted mb-8">
-            <Link href="/" className="hover:text-cyan-accent transition-colors">
+          <nav aria-label="Breadcrumb" className="mb-8 inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-bg-1/60 px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-txt-2 backdrop-blur-md">
+            <Link href="/" className="hover:text-lime transition-colors">
               Store
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -101,17 +102,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <>
                 <Link
                   href={`/category/${category.slug}`}
-                  className="hover:text-cyan-accent transition-colors"
+                  className="hover:text-lime transition-colors"
                 >
                   {category.name}
                 </Link>
                 <ChevronRight className="w-3.5 h-3.5" />
               </>
             )}
-            <span className="text-cyan-accent truncate max-w-xs">{product.title}</span>
+            <span aria-current="page" className="max-w-[12rem] truncate font-semibold text-txt-0 sm:max-w-xs">{product.title}</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Left Column: Gallery & Details (7 cols) */}
             <div className="lg:col-span-7 space-y-8">
               {/* Image Gallery with Lightbox */}
@@ -122,22 +123,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
               />
 
               {/* Description Block */}
-              <div className="p-8 rounded-2xl glass-panel border border-border-subtle space-y-4">
-                <h2 className="font-heading text-lg font-bold text-text-primary uppercase tracking-wider flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-cyan-accent" />
-                  <span>Artifact Overview & Specs</span>
+              <div className="glass-panel relative space-y-5 overflow-hidden rounded-2xl p-6 sm:p-8">
+
+                <h2 className="flex items-center gap-2.5 font-heading text-xl font-semibold tracking-tight text-txt-0">
+                  <Sparkles className="h-4 w-4 text-lime" />
+                  Artifact Overview & Specs
                 </h2>
-                <div className="text-text-secondary text-sm leading-relaxed whitespace-pre-line font-sans">
+                <div className="max-w-none whitespace-pre-line text-[15px] leading-relaxed text-txt-1">
                   {product.description}
                 </div>
 
                 {/* Tags */}
                 {product.tags && product.tags.length > 0 && (
-                  <div className="pt-6 border-t border-border-subtle/50 flex flex-wrap gap-2">
+                  <div className="pt-6 border-t border-line flex flex-wrap gap-2">
                     {product.tags.map((t: string) => (
                       <span
                         key={t}
-                        className="px-3 py-1 rounded-lg bg-background-elevated border border-border-subtle text-xs font-mono text-cyan-accent"
+                        className="rounded-full border border-line bg-bg-2 px-3 py-1 font-mono text-xs text-txt-1 transition-colors hover:border-lime/50 hover:text-lime"
                       >
                         #{t}
                       </span>
@@ -155,33 +157,34 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           {/* Related products */}
           {relatedFiltered.length > 0 && (
-            <div className="mt-20 pt-10 border-t border-border-subtle">
-              <h3 className="font-heading text-xl font-bold text-text-primary uppercase tracking-wider mb-6">
-                Similar Artifacts in Matrix
+            <div className="mt-24 border-t border-line pt-12">
+              <h3 className="mb-6 flex items-center gap-2.5 font-heading text-2xl font-semibold tracking-tight text-txt-0">
+                <span className="h-1.5 w-1.5 rounded-full bg-lime shadow-lime-sm" />
+                Similar artifacts
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {relatedFiltered.map((rel: any) => (
                   <Link
                     key={rel.id}
                     href={`/product/${rel.slug}`}
-                    className="p-4 rounded-xl glass-panel glass-panel-hover flex items-center gap-4 transition-all"
+                    className="glass-panel group flex items-center gap-4 rounded-2xl p-4 transition-all duration-500 hover:-translate-y-1 hover:border-lime/40 hover:shadow-[0_24px_50px_-24px_rgb(0_0_0/0.9),0_0_30px_-12px_rgb(var(--lime)/0.4)]"
                   >
-                    <div className="relative w-16 h-12 rounded-lg overflow-hidden bg-background-elevated shrink-0">
+                    <div className="relative w-16 h-12 rounded-lg overflow-hidden bg-bg-2 shrink-0 border border-line">
                       {rel.coverImageUrl && (
                         <Image
                           src={rel.coverImageUrl}
                           alt={rel.title}
                           fill
                           sizes="64px"
-                          className="object-cover"
+                          className="object-cover group-hover:scale-110 transition-transform duration-500"
                         />
                       )}
                     </div>
                     <div className="overflow-hidden">
-                      <h4 className="font-heading text-sm font-bold text-text-primary truncate">
+                      <h4 className="truncate font-heading text-sm font-semibold text-txt-0 transition-colors group-hover:text-lime">
                         {rel.title}
                       </h4>
-                      <p className="text-[11px] font-mono text-cyan-accent mt-0.5">
+                      <p className="mt-1 font-mono text-[11px] text-txt-2">
                         {formatBytes(rel.fileSize)} • {rel.downloadCount} downloads
                       </p>
                     </div>
@@ -193,6 +196,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
       </main>
       <Footer />
-    </>
+    </PublicShell>
   );
 }

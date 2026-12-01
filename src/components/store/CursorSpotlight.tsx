@@ -25,7 +25,7 @@ export function CursorSpotlight() {
     <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden hidden md:block">
       {/* Primary Cyan Glow Follower */}
       <motion.div
-        className="absolute w-[450px] h-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-accent/8 blur-[100px]"
+        className="absolute w-[450px] h-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/8 blur-[100px]"
         style={{
           left: smoothX,
           top: smoothY,
@@ -33,7 +33,7 @@ export function CursorSpotlight() {
       />
       {/* Secondary Deep Electric Blue Core */}
       <motion.div
-        className="absolute w-[200px] h-[200px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[60px]"
+        className="absolute w-[200px] h-[200px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-soft/15 blur-[60px]"
         style={{
           left: smoothX,
           top: smoothY,

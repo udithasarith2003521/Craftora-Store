@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { formatBytes, formatDate } from '@/lib/utils';
+import { KpiCard } from '@/components/admin/KpiCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,120 +33,91 @@ export default async function AdminDashboardPage() {
 
   const recentProducts = allProducts.slice(0, 5);
 
+  // Display-only series for the KPI micro charts (derived from the data above)
+  const chronological = [...allProducts].reverse().slice(-14);
+  let runCount = 0;
+  let runBytes = 0;
+  const sparkCatalog = chronological.map(() => ++runCount);
+  const sparkDownloads = chronological.map((p: any) => p.downloadCount || 0);
+  const sparkStorage = chronological.map((p: any) => (runBytes += Number(p.fileSize || 0)));
+  const sparkCategories = allCategories.map(
+    (c: any) => allProducts.filter((p: any) => p.categoryId === c.id).length
+  );
+
   return (
     <div className="space-y-8">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-border-subtle">
+      <div className="flex flex-col items-start justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-heading text-3xl font-extrabold text-text-primary tracking-wide">
-            HQ COMMAND <span className="text-cyan-accent">DASHBOARD</span>
+          <span className="label-mono">Operational overview</span>
+          <h1 className="mt-1 font-heading text-3xl font-bold tracking-display text-txt-0 sm:text-4xl">
+            Dashboard
           </h1>
-          <p className="text-xs font-mono text-text-muted mt-1 uppercase tracking-wider">
-            Operational Overview & Telemetry
-          </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href={`/${secretPath}/products/new`}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-blue-gradient hover:bg-cyan-blue-gradient-hover text-white text-xs font-mono font-bold uppercase tracking-wider shadow-neon-blue hover:shadow-neon-cyan transition-all"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>Add New Product</span>
-          </Link>
-        </div>
+        <Link
+          href={`/${secretPath}/products/new`}
+          className="inline-flex h-10 items-center gap-2 rounded-xl bg-lime px-4 text-sm font-semibold text-bg-0 shadow-[0_8px_28px_-8px_rgb(var(--lime)/0.7)] transition-shadow hover:shadow-[0_10px_36px_-6px_rgb(var(--lime)/0.9)]"
+        >
+          <PlusCircle className="h-4 w-4" />
+          <span>Add New Product</span>
+        </Link>
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* Metric 1 */}
-        <div className="p-6 rounded-2xl glass-panel border border-border-subtle relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-mono text-text-muted uppercase tracking-wider">
-              Total Catalog
-            </span>
-            <div className="p-2 rounded-xl bg-primary/20 text-cyan-accent">
-              <Package className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="font-heading text-3xl font-bold text-text-primary">
-            {totalProducts}
-          </div>
-          <div className="mt-2 text-xs font-mono text-text-secondary flex items-center gap-2">
-            <span className="text-emerald-400">{publishedCount} Live</span>
-            <span>•</span>
-            <span className="text-amber-400">{draftCount} Drafts</span>
-          </div>
-        </div>
-
-        {/* Metric 2 */}
-        <div className="p-6 rounded-2xl glass-panel border border-border-subtle relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-mono text-text-muted uppercase tracking-wider">
-              Total Downloads
-            </span>
-            <div className="p-2 rounded-xl bg-primary/20 text-cyan-accent">
-              <Download className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="font-heading text-3xl font-bold text-cyan-accent">
-            {totalDownloads.toLocaleString()}
-          </div>
-          <div className="mt-2 text-xs font-mono text-text-secondary">
-            Cumulative across all products
-          </div>
-        </div>
-
-        {/* Metric 3 */}
-        <div className="p-6 rounded-2xl glass-panel border border-border-subtle relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-mono text-text-muted uppercase tracking-wider">
-              Storage Deployed
-            </span>
-            <div className="p-2 rounded-xl bg-primary/20 text-cyan-accent">
-              <HardDrive className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="font-heading text-3xl font-bold text-text-primary">
-            {formatBytes(totalStorageBytes)}
-          </div>
-          <div className="mt-2 text-xs font-mono text-text-secondary">
-            Vercel Blob Storage Active
-          </div>
-        </div>
-
-        {/* Metric 4 */}
-        <div className="p-6 rounded-2xl glass-panel border border-border-subtle relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-mono text-text-muted uppercase tracking-wider">
-              Categories
-            </span>
-            <div className="p-2 rounded-xl bg-primary/20 text-cyan-accent">
-              <FolderTree className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="font-heading text-3xl font-bold text-text-primary">
-            {allCategories.length}
-          </div>
-          <div className="mt-2 text-xs font-mono text-text-secondary">
-            Active taxonomy tags
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          index={0}
+          label="Total Catalog"
+          icon={<Package className="h-4 w-4" />}
+          value={totalProducts}
+          spark={sparkCatalog}
+          footer={
+            <>
+              <span className="text-lime">{publishedCount} live</span> · <span className="text-warning">{draftCount} drafts</span>
+            </>
+          }
+        />
+        <KpiCard
+          index={1}
+          accent
+          label="Total Downloads"
+          icon={<Download className="h-4 w-4" />}
+          value={totalDownloads}
+          spark={sparkDownloads}
+          footer="Cumulative across all products"
+        />
+        <KpiCard
+          index={2}
+          label="Storage Deployed"
+          icon={<HardDrive className="h-4 w-4" />}
+          display={formatBytes(totalStorageBytes)}
+          spark={sparkStorage}
+          footer="Vercel Blob Storage Active"
+        />
+        <KpiCard
+          index={3}
+          label="Categories"
+          icon={<FolderTree className="h-4 w-4" />}
+          value={allCategories.length}
+          spark={sparkCategories}
+          footer="Active taxonomy tags"
+        />
       </div>
 
       {/* Recent Uploads Table */}
-      <div className="rounded-2xl glass-panel border border-border-subtle p-6">
+      <div className="glass-panel rounded-2xl p-5 sm:p-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-cyan-accent" />
-            <h2 className="font-heading text-lg font-bold text-text-primary uppercase tracking-wider">
+            <Clock className="w-4 h-4 text-lime" />
+            <h2 className="font-heading text-lg font-semibold tracking-tight text-txt-0">
               Recent Artifact Deployments
             </h2>
           </div>
 
           <Link
             href={`/${secretPath}/products`}
-            className="text-xs font-mono text-cyan-accent hover:underline flex items-center gap-1"
+            className="group flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-xs text-txt-1 transition-colors hover:border-lime/50 hover:text-lime"
           >
             <span>View All</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -153,14 +125,14 @@ export default async function AdminDashboardPage() {
         </div>
 
         {recentProducts.length === 0 ? (
-          <div className="text-center py-10 text-text-muted font-mono text-xs">
+          <div className="text-center py-10 text-txt-2 font-mono text-xs">
             No products found in system. Click &quot;Add New Product&quot; to initialize store catalog.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
-                <tr className="border-b border-border-subtle text-text-muted uppercase">
+                <tr className="border-b border-line font-mono text-[10px] uppercase tracking-[0.14em] text-txt-2">
                   <th className="pb-3 font-semibold">Artifact</th>
                   <th className="pb-3 font-semibold">Format & Size</th>
                   <th className="pb-3 font-semibold">Downloads</th>
@@ -169,36 +141,37 @@ export default async function AdminDashboardPage() {
                   <th className="pb-3 font-semibold text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle/40 text-text-secondary">
+              <tbody className="divide-y divide-line text-txt-1">
                 {recentProducts.map((p: any) => (
-                  <tr key={p.id} className="hover:bg-background-elevated/50 transition-colors">
-                    <td className="py-3.5 font-medium text-text-primary">
+                  <tr key={p.id} className="group transition-colors hover:bg-bg-2/70">
+                    <td className="py-3.5 font-medium text-txt-0">
                       <div className="truncate max-w-[200px]">{p.title}</div>
-                      <div className="text-[10px] text-text-muted truncate max-w-[200px]">
+                      <div className="text-[10px] text-txt-2 truncate max-w-[200px]">
                         /{p.slug}
                       </div>
                     </td>
                     <td className="py-3.5">
-                      <span className="uppercase text-cyan-accent">{p.fileType.split('/')[1] || p.fileType}</span>
-                      <span className="text-text-muted"> • {formatBytes(p.fileSize)}</span>
+                      <span className="font-mono text-xs uppercase text-txt-0">{p.fileType.split('/')[1] || p.fileType}</span>
+                      <span className="text-txt-2"> • {formatBytes(p.fileSize)}</span>
                     </td>
-                    <td className="py-3.5 text-text-primary">{p.downloadCount}</td>
+                    <td className="py-3.5 text-txt-0">{p.downloadCount}</td>
                     <td className="py-3.5">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
                           p.status === 'published'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                            : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                            ? 'border border-lime/30 bg-lime/10 text-lime'
+                            : 'border border-warning/30 bg-warning/10 text-warning'
                         }`}
                       >
+                        <span className={`h-1.5 w-1.5 rounded-full ${p.status === 'published' ? 'bg-lime motion-safe:animate-pulse' : 'bg-warning'}`} />
                         {p.status}
                       </span>
                     </td>
-                    <td className="py-3.5 text-text-muted">{formatDate(p.createdAt)}</td>
+                    <td className="py-3.5 text-txt-2">{formatDate(p.createdAt)}</td>
                     <td className="py-3.5 text-right">
                       <Link
                         href={`/${secretPath}/products/${p.id}/edit`}
-                        className="px-2.5 py-1 rounded bg-background-surface border border-border-subtle hover:border-cyan-accent text-cyan-accent text-[11px]"
+                        className="rounded-lg border border-line bg-bg-1 px-3 py-1.5 text-xs text-txt-0 transition-colors hover:border-lime/60 hover:text-lime"
                       >
                         Edit
                       </Link>

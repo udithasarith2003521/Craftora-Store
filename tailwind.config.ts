@@ -1,5 +1,13 @@
 import type { Config } from 'tailwindcss';
 
+/**
+ * Craftora design tokens.
+ * Every colour resolves to a CSS variable defined in src/app/globals.css
+ * (stored as "R G B" channels so Tailwind opacity modifiers like /40 work).
+ * To retheme the whole site, edit the :root block in globals.css only.
+ */
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -9,50 +17,76 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: {
-          DEFAULT: '#020617',
-          deep: '#01040f',
-          surface: '#030b1f',
-          card: 'rgba(3, 15, 38, 0.75)',
-          'card-hover': 'rgba(6, 24, 60, 0.85)',
-          elevated: '#06132d',
+        bg: {
+          0: token('bg-0'),
+          1: token('bg-1'),
+          2: token('bg-2'),
+          3: token('bg-3'),
         },
-        primary: {
-          DEFAULT: '#2563EB',
-          hover: '#1D4ED8',
-          light: '#3B82F6',
-          dark: '#1E40AF',
+        lime: {
+          DEFAULT: token('lime'),
+          acid: token('lime'),
+          soft: token('lime-soft'),
+          dim: 'rgb(var(--lime) / 0.12)',
+          glow: 'rgb(var(--lime) / 0.35)',
         },
-        cyan: {
-          neon: '#00B4FF',
-          accent: '#22D3EE',
-          glow: 'rgba(0, 180, 255, 0.35)',
+        txt: {
+          0: token('txt-0'),
+          1: token('txt-1'),
+          2: token('txt-2'),
         },
-        border: {
-          subtle: 'rgba(37, 99, 235, 0.2)',
-          glow: 'rgba(34, 211, 238, 0.4)',
+        line: {
+          DEFAULT: 'rgb(var(--line) / 0.08)',
+          strong: 'rgb(var(--line) / 0.16)',
+          lime: 'rgb(var(--lime) / 0.4)',
         },
-        text: {
-          primary: '#F1F5F9',
-          secondary: '#94A3B8',
-          muted: '#64748B',
-        },
+        danger: token('danger'),
+        warning: token('warning'),
       },
       fontFamily: {
         heading: ['var(--font-heading)', 'sans-serif'],
-        sans: ['var(--font-sans)', 'sans-serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
+      },
+      borderRadius: {
+        sm: 'var(--radius-sm)',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-xl)',
+        '2xl': 'var(--radius-2xl)',
+        panel: 'var(--radius-2xl)',
+        pill: '999px',
+      },
+      letterSpacing: {
+        tightest: '-0.045em',
+        display: '-0.035em',
       },
       boxShadow: {
-        'neon-blue': '0 0 20px rgba(37, 99, 235, 0.35)',
-        'neon-cyan': '0 0 25px rgba(0, 180, 255, 0.4)',
-        'neon-cyan-lg': '0 0 40px rgba(34, 211, 238, 0.45)',
-        'glass-card': '0 8px 32px 0 rgba(0, 0, 0, 0.5)',
+        'lime-sm': '0 0 16px rgb(var(--lime) / 0.2)',
+        'lime-md': '0 0 28px rgb(var(--lime) / 0.3)',
+        'lime-lg': '0 0 48px rgb(var(--lime) / 0.4)',
+        'glass-dark': '0 16px 48px rgb(0 0 0 / 0.75)',
+        'inner-glass': 'inset 0 1px 0 rgb(var(--line) / 0.06), inset 0 -1px 0 rgb(0 0 0 / 0.4)',
+        lift: '0 30px 60px -20px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(var(--line) / 0.06)',
       },
       backgroundImage: {
-        'cyan-blue-gradient': 'linear-gradient(135deg, #2563EB 0%, #00B4FF 100%)',
-        'cyan-blue-gradient-hover': 'linear-gradient(135deg, #1D4ED8 0%, #22D3EE 100%)',
-        'radial-glow': 'radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.25) 0%, rgba(2, 6, 23, 0) 75%)',
-        'radial-spotlight': 'radial-gradient(circle at center, rgba(0, 180, 255, 0.15) 0%, rgba(2, 6, 23, 0) 70%)',
+        'lime-gradient': 'linear-gradient(135deg, rgb(var(--lime)) 0%, rgb(var(--lime-soft)) 100%)',
+        'lime-radial':
+          'radial-gradient(circle at 50% 50%, rgb(var(--lime) / 0.16) 0%, transparent 70%)',
+        'lime-top-glow':
+          'radial-gradient(ellipse 75% 50% at 50% 0%, rgb(var(--lime) / 0.14) 0%, transparent 75%)',
+      },
+      transitionTimingFunction: {
+        expo: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+      keyframes: {
+        marquee: {
+          from: { transform: 'translate3d(0,0,0)' },
+          to: { transform: 'translate3d(-50%,0,0)' },
+        },
+      },
+      animation: {
+        marquee: 'marquee var(--marquee-duration, 40s) linear infinite',
       },
     },
   },

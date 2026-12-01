@@ -145,19 +145,19 @@ export default function AdminProductsPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-border-subtle">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-line">
         <div>
-          <h1 className="font-heading text-3xl font-extrabold text-text-primary tracking-wide">
-            MANAGE <span className="text-cyan-accent">ARTIFACTS</span>
+          <h1 className="font-heading text-3xl font-bold tracking-display text-txt-0">
+            MANAGE <span className="text-lime">ARTIFACTS</span>
           </h1>
-          <p className="text-xs font-mono text-text-muted mt-1 uppercase tracking-wider">
+          <p className="text-xs font-mono text-txt-2 mt-1 uppercase tracking-wider">
             Catalog Inventory & Storage Control
           </p>
         </div>
 
         <Link
           href={`/${secretPath}/products/new`}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-blue-gradient hover:bg-cyan-blue-gradient-hover text-white text-xs font-mono font-bold uppercase tracking-wider shadow-neon-blue hover:shadow-neon-cyan transition-all"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-lime hover:brightness-105 text-bg-0 text-xs font-mono font-bold uppercase tracking-wider shadow-[0_8px_28px_-8px_rgb(var(--lime)/0.7)] hover:shadow-[0_10px_36px_-6px_rgb(var(--lime)/0.9)] transition-all"
         >
           <PlusCircle className="w-4 h-4" />
           <span>Upload Product</span>
@@ -173,9 +173,9 @@ export default function AdminProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by title, slug, category..."
-            className="w-full px-4 py-2 pl-9 rounded-xl bg-background-surface border border-border-subtle focus:border-cyan-accent text-xs font-mono focus:outline-none text-text-primary placeholder:text-text-muted"
+            className="w-full px-4 py-2 pl-9 rounded-xl bg-bg-2/70 border border-line focus:border-lime/70 focus:ring-2 focus:ring-lime/20 hover:border-line-strong transition-[border-color,box-shadow] text-xs font-mono focus:outline-none text-txt-0 placeholder:text-txt-2"
           />
-          <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-3" />
+          <Search className="w-3.5 h-3.5 text-txt-2 absolute left-3 top-3" />
         </div>
 
         {/* Status filter chips */}
@@ -185,8 +185,8 @@ export default function AdminProductsPage() {
             onClick={() => setStatusFilter('all')}
             className={`px-3 py-1.5 rounded-lg uppercase tracking-wider transition-all ${
               statusFilter === 'all'
-                ? 'bg-cyan-accent text-background-deep font-bold'
-                : 'bg-background-surface text-text-secondary hover:text-text-primary'
+                ? 'bg-lime text-bg-0 font-bold'
+                : 'bg-bg-1 text-txt-1 hover:text-txt-0'
             }`}
           >
             All ({products.length})
@@ -196,8 +196,8 @@ export default function AdminProductsPage() {
             onClick={() => setStatusFilter('published')}
             className={`px-3 py-1.5 rounded-lg uppercase tracking-wider transition-all ${
               statusFilter === 'published'
-                ? 'bg-emerald-500 text-background-deep font-bold'
-                : 'bg-background-surface text-text-secondary hover:text-text-primary'
+                ? 'bg-lime-soft text-bg-0 font-bold'
+                : 'bg-bg-1 text-txt-1 hover:text-txt-0'
             }`}
           >
             Published ({products.filter((p) => p.status === 'published').length})
@@ -207,8 +207,8 @@ export default function AdminProductsPage() {
             onClick={() => setStatusFilter('draft')}
             className={`px-3 py-1.5 rounded-lg uppercase tracking-wider transition-all ${
               statusFilter === 'draft'
-                ? 'bg-amber-500 text-background-deep font-bold'
-                : 'bg-background-surface text-text-secondary hover:text-text-primary'
+                ? 'bg-warning text-bg-0 font-bold'
+                : 'bg-bg-1 text-txt-1 hover:text-txt-0'
             }`}
           >
             Drafts ({products.filter((p) => p.status === 'draft').length})
@@ -217,21 +217,21 @@ export default function AdminProductsPage() {
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl glass-panel border border-border-subtle overflow-hidden">
+      <div className="rounded-2xl glass-panel overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-text-muted flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-6 h-6 animate-spin text-cyan-accent" />
+          <div className="p-12 text-center text-txt-2 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-6 h-6 animate-spin text-lime" />
             <span className="font-mono text-xs">Retrieving inventory matrix...</span>
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div className="p-12 text-center text-text-muted font-mono text-xs">
+          <div className="p-12 text-center text-txt-2 font-mono text-xs">
             No artifacts found matching filter parameters.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
               <thead>
-                <tr className="border-b border-border-subtle bg-background-surface/80 text-text-muted uppercase">
+                <tr className="border-b border-line bg-bg-1/80 text-[10px] uppercase tracking-[0.14em] text-txt-2">
                   <th className="py-3.5 px-4 font-semibold">Visual</th>
                   <th className="py-3.5 px-4 font-semibold">Artifact / Slug</th>
                   <th className="py-3.5 px-4 font-semibold">Category</th>
@@ -241,12 +241,12 @@ export default function AdminProductsPage() {
                   <th className="py-3.5 px-4 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle/40 text-text-secondary">
+              <tbody className="divide-y divide-line text-txt-1">
                 {filteredProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-background-elevated/50 transition-colors">
+                  <tr key={p.id} className="group transition-colors duration-200 hover:bg-bg-2/70">
                     {/* Visual */}
                     <td className="py-3 px-4">
-                      <div className="relative w-12 h-8 rounded-lg overflow-hidden bg-background-deep border border-border-subtle">
+                      <div className="relative w-12 h-8 rounded-lg overflow-hidden bg-bg-0 border border-line">
                         {p.coverImageUrl ? (
                           <Image
                             src={p.coverImageUrl}
@@ -256,7 +256,7 @@ export default function AdminProductsPage() {
                             className="object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-text-muted">
+                          <div className="w-full h-full flex items-center justify-center text-txt-2">
                             <Layers className="w-4 h-4" />
                           </div>
                         )}
@@ -264,9 +264,9 @@ export default function AdminProductsPage() {
                     </td>
 
                     {/* Title & Slug */}
-                    <td className="py-3 px-4 font-medium text-text-primary">
+                    <td className="py-3 px-4 font-medium text-txt-0">
                       <div className="truncate max-w-[220px] font-semibold">{p.title}</div>
-                      <div className="text-[10px] text-cyan-accent truncate max-w-[220px]">
+                      <div className="text-[10px] text-txt-2 truncate max-w-[220px]">
                         /product/{p.slug}
                       </div>
                     </td>
@@ -274,26 +274,26 @@ export default function AdminProductsPage() {
                     {/* Category */}
                     <td className="py-3 px-4">
                       {p.category ? (
-                        <span className="px-2 py-0.5 rounded bg-primary/20 text-cyan-accent border border-primary/30 text-[10px]">
+                        <span className="rounded-full border border-line bg-bg-2 px-2.5 py-0.5 text-[10px] text-txt-0">
                           {p.category.name}
                         </span>
                       ) : (
-                        <span className="text-text-muted text-[10px]">Unassigned</span>
+                        <span className="text-txt-2 text-[10px]">Unassigned</span>
                       )}
                     </td>
 
                     {/* File info */}
                     <td className="py-3 px-4">
-                      <div className="uppercase text-text-primary font-semibold">
+                      <div className="uppercase text-txt-0 font-semibold">
                         {p.fileType.split('/')[1] || p.fileType}
                       </div>
-                      <div className="text-[10px] text-text-muted">{formatBytes(p.fileSize)}</div>
+                      <div className="text-[10px] text-txt-2">{formatBytes(p.fileSize)}</div>
                     </td>
 
                     {/* Downloads */}
                     <td className="py-3 px-4">
-                      <span className="flex items-center gap-1 text-text-primary font-bold">
-                        <Download className="w-3.5 h-3.5 text-cyan-accent" />
+                      <span className="flex items-center gap-1 text-txt-0 font-bold">
+                        <Download className="w-3.5 h-3.5 text-lime" />
                         {p.downloadCount}
                       </span>
                     </td>
@@ -303,16 +303,16 @@ export default function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={() => toggleStatus(p)}
-                        className={`px-2.5 py-1 rounded text-[10px] font-mono font-bold uppercase transition-all flex items-center gap-1.5 ${
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase transition-all duration-300 active:scale-95 flex items-center gap-1.5 ${
                           p.status === 'published'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-amber-500/10 hover:text-amber-400 hover:border-amber-500/30'
-                            : 'bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30'
+                            ? 'bg-lime/10 text-lime border border-lime/30 hover:bg-warning/10 hover:text-warning hover:border-warning/30'
+                            : 'bg-warning/10 text-warning border border-warning/30 hover:bg-lime-soft/10 hover:text-lime-soft hover:border-lime-soft/30'
                         }`}
                         title="Click to toggle Published / Draft"
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            p.status === 'published' ? 'bg-emerald-400' : 'bg-amber-400'
+                            p.status === 'published' ? 'bg-lime motion-safe:animate-pulse' : 'bg-warning'
                           }`}
                         />
                         <span>{p.status}</span>
@@ -325,7 +325,7 @@ export default function AdminProductsPage() {
                         <Link
                           href={`/product/${p.slug}`}
                           target="_blank"
-                          className="p-1.5 rounded-lg bg-background-surface border border-border-subtle hover:border-cyan-accent text-text-secondary hover:text-cyan-accent"
+                          className="p-1.5 rounded-lg bg-bg-1 border border-line hover:border-lime/60 text-txt-1 hover:text-lime transition-colors"
                           title="View on Store"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -333,7 +333,7 @@ export default function AdminProductsPage() {
 
                         <Link
                           href={`/${secretPath}/products/${p.id}/edit`}
-                          className="p-1.5 rounded-lg bg-background-surface border border-border-subtle hover:border-cyan-accent text-text-secondary hover:text-cyan-accent"
+                          className="p-1.5 rounded-lg bg-bg-1 border border-line hover:border-lime/60 text-txt-1 hover:text-lime transition-colors"
                           title="Edit Product"
                         >
                           <Edit className="w-3.5 h-3.5" />
@@ -342,7 +342,7 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(p)}
-                          className="p-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 hover:text-white"
+                          className="p-1.5 rounded-lg bg-danger/10 border border-danger/20 text-danger hover:bg-danger/20 hover:text-white"
                           title="Delete Product"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -360,15 +360,15 @@ export default function AdminProductsPage() {
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="max-w-md w-full p-6 rounded-2xl glass-panel border border-rose-500/40 shadow-neon-blue">
-            <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 mx-auto mb-4">
+          <div className="max-w-md w-full p-6 rounded-2xl glass-panel border border-danger/40 shadow-lime-sm">
+            <div className="w-12 h-12 rounded-xl bg-danger/10 border border-danger/30 flex items-center justify-center text-danger mx-auto mb-4">
               <AlertTriangle className="w-6 h-6" />
             </div>
 
-            <h3 className="font-heading text-xl font-bold text-text-primary text-center">
+            <h3 className="font-heading text-xl font-bold text-txt-0 text-center">
               PERMANENT ARTIFACT DELETION
             </h3>
-            <p className="mt-2 text-xs font-mono text-text-secondary text-center leading-relaxed">
+            <p className="mt-2 text-xs font-mono text-txt-1 text-center leading-relaxed">
               Are you sure you want to delete <span className="text-white font-bold">&quot;{deleteTarget.title}&quot;</span>?
               This will irreversibly remove the database entry and purge all associated digital files from Vercel Blob storage.
             </p>
@@ -378,7 +378,7 @@ export default function AdminProductsPage() {
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteTarget(null)}
-                className="flex-1 py-2.5 rounded-xl bg-background-surface border border-border-subtle hover:border-text-secondary text-xs font-mono text-text-secondary hover:text-text-primary transition-all disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-xl bg-bg-1 border border-line hover:border-txt-1 text-xs font-mono text-txt-1 hover:text-txt-0 transition-all disabled:opacity-50"
               >
                 Abort
               </button>
@@ -387,7 +387,7 @@ export default function AdminProductsPage() {
                 type="button"
                 disabled={deleting}
                 onClick={handleDelete}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-xl bg-danger hover:bg-danger text-white text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 {deleting ? (
                   <>

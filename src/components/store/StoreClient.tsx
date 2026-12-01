@@ -1,13 +1,15 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Hero } from '@/components/store/Hero';
 import { MarqueeTicker } from '@/components/store/MarqueeTicker';
 import { CategoryFilter } from '@/components/store/CategoryFilter';
 import { ProductCard } from '@/components/store/ProductCard';
 import type { Product, Category } from '@/db/schema';
-import { ArrowUpDown, PackageOpen } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, PackageOpen } from 'lucide-react';
+import { SEARCH_EVENT, SEARCH_HANDOFF_KEY } from '@/components/store/CommandPalette';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 
 interface StoreClientProps {
   initialProducts: (Product & { category?: Category | null })[];
@@ -23,6 +25,20 @@ export function StoreClient({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'newest' | 'downloads' | 'name'>('newest');
+
+  // Command palette (navbar) writes into the same search state
+  useEffect(() => {
+    const onSearch = (e: Event) => setSearchQuery(String((e as CustomEvent).detail ?? ''));
+    window.addEventListener(SEARCH_EVENT, onSearch);
+    try {
+      const pending = sessionStorage.getItem(SEARCH_HANDOFF_KEY);
+      if (pending) {
+        sessionStorage.removeItem(SEARCH_HANDOFF_KEY);
+        setSearchQuery(pending);
+      }
+    } catch {}
+    return () => window.removeEventListener(SEARCH_EVENT, onSearch);
+  }, []);
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {
@@ -72,9 +88,20 @@ export function StoreClient({
       <MarqueeTicker />
 
       {/* Main Catalog View */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full" id="featured">
+      <section className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8" id="featured">
+        <SectionHeading
+          eyebrow="The Vault"
+          title={
+            <>
+              Browse the <span className="text-lime">artifacts</span>
+            </>
+          }
+          description="Curated tools, kits and assets — every file verified and one click from your drive."
+          className="mb-10"
+        />
+
         {/* Filter and Sort Toolbar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 mb-8 border-b border-border-subtle/80">
+        <div className="relative mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <CategoryFilter
             categories={categories}
             selectedCategory={selectedCategory}
@@ -82,33 +109,46 @@ export function StoreClient({
           />
 
           {/* Sort Selector */}
-          <div className="flex items-center gap-2 self-end md:self-auto shrink-0">
-            <span className="text-xs font-mono text-text-muted flex items-center gap-1.5">
-              <ArrowUpDown className="w-3.5 h-3.5 text-cyan-accent" />
-              <span>Sort By:</span>
-            </span>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-3.5 py-1.5 rounded-xl bg-background-surface/80 border border-border-subtle focus:border-cyan-accent focus:outline-none text-xs font-mono text-text-primary transition-colors cursor-pointer"
-            >
-              <option value="newest">Newest First</option>
-              <option value="downloads">Most Downloaded</option>
-              <option value="name">Alphabetical</option>
-            </select>
+          <div className="flex shrink-0 items-center gap-2 self-end md:self-auto">
+            <label htmlFor="sort-by" className="label-mono flex items-center gap-1.5">
+              <ArrowUpDown className="h-3.5 w-3.5 text-lime" />
+              <span>Sort</span>
+            </label>
+            <div className="relative">
+              <select
+                id="sort-by"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="h-10 cursor-pointer appearance-none rounded-full border border-line bg-bg-1/80 pl-4 pr-10 font-mono text-xs text-txt-0 backdrop-blur-md transition-colors hover:border-line-strong focus:border-lime/70 focus:outline-none focus:ring-2 focus:ring-lime/20"
+              >
+                <option value="newest">Newest First</option>
+                <option value="downloads">Most Downloaded</option>
+                <option value="name">Alphabetical</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-txt-2" />
+            </div>
           </div>
         </div>
 
+        {/* Animated Section Hairline (scaleX: 0 -> 1) */}
+        <motion.div
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-6 h-px origin-left bg-gradient-to-r from-lime/50 via-line-strong to-transparent"
+        />
+
         {/* Results Count & Quick Reset */}
-        <div className="flex items-center justify-between mb-8 text-xs font-mono text-text-muted">
+        <div className="mb-8 flex items-center justify-between font-mono text-xs text-txt-2" aria-live="polite">
           <span>
-            Displaying <strong className="text-cyan-accent font-bold">{filteredProducts.length}</strong> of{' '}
+            Displaying <strong className="font-semibold text-lime">{filteredProducts.length}</strong> of{' '}
             {initialProducts.length} artifacts
           </span>
           {selectedCategory && (
             <button
               onClick={() => setSelectedCategory(null)}
-              className="text-cyan-accent hover:underline flex items-center gap-1 transition-colors"
+              className="flex items-center gap-1 text-txt-1 underline-offset-4 transition-colors hover:text-lime hover:underline"
             >
               Reset category filter
             </button>
@@ -118,17 +158,15 @@ export function StoreClient({
         {/* Products Grid with Layout Animation */}
         {filteredProducts.length === 0 ? (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="py-20 text-center glass-panel rounded-2xl border border-border-subtle p-8 max-w-md mx-auto"
+            className="glass-panel border-gradient mx-auto max-w-md rounded-2xl p-10 text-center"
           >
-            <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-cyan-accent/10 border border-cyan-accent/30 flex items-center justify-center text-cyan-accent shadow-neon-blue">
-              <PackageOpen className="w-7 h-7" />
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-bg-2 text-lime shadow-lime-sm">
+              <PackageOpen className="h-7 w-7" />
             </div>
-            <h3 className="font-heading text-lg font-bold text-text-primary mb-2">
-              NO MATCHING ARTIFACTS
-            </h3>
-            <p className="text-xs font-mono text-text-secondary leading-relaxed mb-6">
+            <h3 className="mb-2 font-heading text-xl font-semibold text-txt-0">No matching artifacts</h3>
+            <p className="mb-6 text-sm leading-relaxed text-txt-1">
               No digital products match your current search and taxonomy filter criteria.
             </p>
             <button
@@ -137,14 +175,14 @@ export function StoreClient({
                 setSearchQuery('');
                 setSelectedCategory(null);
               }}
-              className="px-4 py-2 rounded-xl bg-cyan-blue-gradient text-white text-xs font-mono font-semibold uppercase tracking-wider shadow-neon-blue hover:shadow-neon-cyan transition-all"
+              className="inline-flex h-10 items-center rounded-full bg-lime px-5 text-xs font-semibold uppercase tracking-wider text-bg-0 shadow-[0_8px_30px_-6px_rgb(var(--lime)/0.6)] transition-shadow hover:shadow-[0_10px_40px_-4px_rgb(var(--lime)/0.85)]"
             >
               Reset Filters
             </button>
           </motion.div>
         ) : (
-          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <AnimatePresence mode="popLayout">
+          <motion.div layout className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            <AnimatePresence initial={false}>
               {filteredProducts.map((product, idx) => (
                 <ProductCard
                   key={product.id}

@@ -4,6 +4,7 @@ import { eq, desc } from 'drizzle-orm';
 import { Navbar } from '@/components/store/Navbar';
 import { Footer } from '@/components/store/Footer';
 import { StoreClient } from '@/components/store/StoreClient';
+import { PublicShell } from '@/components/store/PublicShell';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +33,7 @@ export default async function HomePage() {
   );
 
   return (
-    <>
+    <PublicShell>
       <Navbar />
       <main className="flex-1">
         <StoreClient
@@ -42,6 +43,6 @@ export default async function HomePage() {
         />
       </main>
       <Footer />
-    </>
+    </PublicShell>
   );
 }

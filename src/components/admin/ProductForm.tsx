@@ -229,20 +229,20 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* Top action header */}
-      <div className="flex items-center justify-between pb-6 border-b border-border-subtle">
+      <div className="flex items-center justify-between pb-6 border-b border-line">
         <div className="flex items-center gap-3">
           <Link
             href={`/${secretPath}/products`}
-            className="p-2 rounded-xl bg-background-surface border border-border-subtle hover:border-cyan-accent text-text-secondary hover:text-cyan-accent transition-all"
+            className="p-2 rounded-xl bg-bg-1 border border-line hover:border-lime text-txt-1 hover:text-lime transition-all"
             title="Back to products"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h1 className="font-heading text-2xl font-bold text-text-primary">
+            <h1 className="font-heading text-2xl font-bold tracking-display text-txt-0">
               {mode === 'create' ? 'INITIALIZE NEW ARTIFACT' : 'MODIFY ARTIFACT'}
             </h1>
-            <p className="text-xs font-mono text-text-muted">
+            <p className="text-xs font-mono text-txt-2">
               {mode === 'create' ? 'Deploy digital assets to CDN' : `Editing: ${title}`}
             </p>
           </div>
@@ -250,14 +250,14 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
 
         <div className="flex items-center gap-3">
           {/* Status selector */}
-          <div className="flex items-center p-1 rounded-xl bg-background-surface border border-border-subtle text-xs font-mono">
+          <div className="flex items-center p-1 rounded-xl bg-bg-1 border border-line text-xs font-mono">
             <button
               type="button"
               onClick={() => setStatus('published')}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 status === 'published'
-                  ? 'bg-emerald-500 text-background-deep font-bold'
-                  : 'text-text-muted hover:text-text-primary'
+                  ? 'bg-lime-soft text-bg-0 font-bold'
+                  : 'text-txt-2 hover:text-txt-0'
               }`}
             >
               Published
@@ -267,8 +267,8 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
               onClick={() => setStatus('draft')}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 status === 'draft'
-                  ? 'bg-amber-500 text-background-deep font-bold'
-                  : 'text-text-muted hover:text-text-primary'
+                  ? 'bg-warning text-bg-0 font-bold'
+                  : 'text-txt-2 hover:text-txt-0'
               }`}
             >
               Draft
@@ -278,7 +278,7 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
           <button
             type="submit"
             disabled={submitting}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-blue-gradient hover:bg-cyan-blue-gradient-hover text-white text-xs font-mono font-bold uppercase tracking-wider shadow-neon-blue hover:shadow-neon-cyan transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lime hover:brightness-105 text-bg-0 text-xs font-mono font-bold uppercase tracking-wider shadow-[0_8px_28px_-8px_rgb(var(--lime)/0.7)] hover:shadow-[0_10px_36px_-6px_rgb(var(--lime)/0.9)] transition-all disabled:opacity-50"
           >
             {submitting ? (
               <>
@@ -299,14 +299,14 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
         {/* Left Column: Core metadata (2 cols) */}
         <div className="lg:col-span-2 space-y-6">
           {/* Basic Details */}
-          <div className="p-6 rounded-2xl glass-panel border border-border-subtle space-y-5">
-            <h2 className="font-heading text-base font-bold text-text-primary uppercase tracking-wider flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-cyan-accent" />
+          <div className="p-5 sm:p-6 rounded-2xl glass-panel space-y-5">
+            <h2 className="font-heading text-base font-semibold tracking-tight text-txt-0 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-lime" />
               <span>Identity & Specification</span>
             </h2>
 
-            <div>
-              <label className="block text-xs font-mono text-text-secondary uppercase mb-2">
+            <div className="group/field">
+              <label className="block label-mono mb-2 transition-colors group-focus-within/field:text-lime">
                 Artifact Title *
               </label>
               <input
@@ -315,13 +315,13 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
                 onChange={(e) => handleTitleChange(e.target.value)}
                 placeholder="e.g. Cyberpunk UI HUD Vector Kit"
                 required
-                className="w-full px-4 py-3 rounded-xl bg-background-surface border border-border-subtle focus:border-cyan-accent focus:outline-none text-text-primary text-sm font-sans"
+                className="w-full px-4 py-3 rounded-xl bg-bg-2/70 border border-line focus:border-lime/70 focus:ring-2 focus:ring-lime/20 hover:border-line-strong transition-[border-color,box-shadow] focus:outline-none text-txt-0 text-sm font-sans"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-mono text-text-secondary uppercase mb-2 flex items-center justify-between">
+              <div className="group/field">
+                <label className="block label-mono mb-2 transition-colors group-focus-within/field:text-lime flex items-center justify-between">
                   <span>URL Slug *</span>
                   <button
                     type="button"
@@ -329,13 +329,13 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
                       setIsSlugManual(false);
                       setSlug(slugify(title));
                     }}
-                    className="text-[10px] text-cyan-accent hover:underline font-mono"
+                    className="text-[10px] text-lime hover:underline font-mono"
                   >
                     Auto-Generate
                   </button>
                 </label>
-                <div className="flex items-center rounded-xl bg-background-surface border border-border-subtle focus-within:border-cyan-accent px-3">
-                  <span className="text-xs font-mono text-text-muted">/product/</span>
+                <div className="flex items-center rounded-xl bg-bg-1 border border-line focus-within:border-lime px-3">
+                  <span className="text-xs font-mono text-txt-2">/product/</span>
                   <input
                     type="text"
                     value={slug}
@@ -345,13 +345,13 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
                     }}
                     placeholder="cyberpunk-ui-hud-vector-kit"
                     required
-                    className="w-full py-3 px-1 bg-transparent focus:outline-none text-text-primary text-xs font-mono"
+                    className="w-full py-3 px-1 bg-transparent focus:outline-none text-txt-0 text-xs font-mono"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-mono text-text-secondary uppercase mb-2">
+              <div className="group/field">
+                <label className="block label-mono mb-2 transition-colors group-focus-within/field:text-lime">
                   Version (Optional)
                 </label>
                 <input
@@ -359,13 +359,13 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
                   value={version}
                   onChange={(e) => setVersion(e.target.value)}
                   placeholder="e.g. 2.4.0"
-                  className="w-full px-4 py-3 rounded-xl bg-background-surface border border-border-subtle focus:border-cyan-accent focus:outline-none text-text-primary text-xs font-mono"
+                  className="w-full px-4 py-3 rounded-xl bg-bg-2/70 border border-line focus:border-lime/70 focus:ring-2 focus:ring-lime/20 hover:border-line-strong transition-[border-color,box-shadow] focus:outline-none text-txt-0 text-xs font-mono"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-mono text-text-secondary uppercase mb-2">
+            <div className="group/field">
+              <label className="block label-mono mb-2 transition-colors group-focus-within/field:text-lime">
                 Description & Technical Details *
               </label>
               <textarea
@@ -374,14 +374,14 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
                 rows={5}
                 required
                 placeholder="Comprehensive overview of assets, resolutions, system compatibility, included licenses..."
-                className="w-full px-4 py-3 rounded-xl bg-background-surface border border-border-subtle focus:border-cyan-accent focus:outline-none text-text-primary text-sm font-sans leading-relaxed"
+                className="w-full px-4 py-3 rounded-xl bg-bg-2/70 border border-line focus:border-lime/70 focus:ring-2 focus:ring-lime/20 hover:border-line-strong transition-[border-color,box-shadow] focus:outline-none text-txt-0 text-sm font-sans leading-relaxed"
               />
             </div>
           </div>
 
           {/* Visual Gallery */}
-          <div className="p-6 rounded-2xl glass-panel border border-border-subtle space-y-4">
-            <h2 className="font-heading text-base font-bold text-text-primary uppercase tracking-wider">
+          <div className="p-5 sm:p-6 rounded-2xl glass-panel space-y-4">
+            <h2 className="font-heading text-base font-semibold tracking-tight text-txt-0">
               Visual Asset Gallery (Max 10 Images)
             </h2>
             <ImageUploader
@@ -398,8 +398,8 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
           </div>
 
           {/* Digital File Package */}
-          <div className="p-6 rounded-2xl glass-panel border border-border-subtle space-y-4">
-            <h2 className="font-heading text-base font-bold text-text-primary uppercase tracking-wider">
+          <div className="p-5 sm:p-6 rounded-2xl glass-panel space-y-4">
+            <h2 className="font-heading text-base font-semibold tracking-tight text-txt-0">
               Digital Download Package (Direct CDN Blob)
             </h2>
             <FileUploader
@@ -426,15 +426,15 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
         {/* Right Column: Taxonomy & Metadata (1 col) */}
         <div className="space-y-6">
           {/* Category selection */}
-          <div className="p-6 rounded-2xl glass-panel border border-border-subtle space-y-4">
+          <div className="p-5 sm:p-6 rounded-2xl glass-panel space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-sm font-bold text-text-primary uppercase tracking-wider">
+              <h2 className="font-heading text-sm font-bold text-txt-0 uppercase tracking-wider">
                 Category Taxonomy
               </h2>
               <button
                 type="button"
                 onClick={() => setNewCategoryModalOpen(true)}
-                className="text-xs font-mono text-cyan-accent hover:underline flex items-center gap-1"
+                className="text-xs font-mono text-lime hover:underline flex items-center gap-1"
               >
                 <Plus className="w-3 h-3" />
                 <span>New</span>
@@ -442,12 +442,12 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
             </div>
 
             {loadingCategories ? (
-              <div className="text-xs font-mono text-text-muted">Loading categories...</div>
+              <div className="text-xs font-mono text-txt-2">Loading categories...</div>
             ) : (
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-background-surface border border-border-subtle focus:border-cyan-accent focus:outline-none text-text-primary text-xs font-mono"
+                className="w-full px-4 py-3 rounded-xl bg-bg-2/70 border border-line focus:border-lime/70 focus:ring-2 focus:ring-lime/20 hover:border-line-strong transition-[border-color,box-shadow] focus:outline-none text-txt-0 text-xs font-mono"
               >
                 <option value="">Uncategorized</option>
                 {categories.map((c) => (
@@ -460,9 +460,9 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
           </div>
 
           {/* Tags */}
-          <div className="p-6 rounded-2xl glass-panel border border-border-subtle space-y-4">
-            <h2 className="font-heading text-sm font-bold text-text-primary uppercase tracking-wider flex items-center gap-2">
-              <Tag className="w-3.5 h-3.5 text-cyan-accent" />
+          <div className="p-5 sm:p-6 rounded-2xl glass-panel space-y-4">
+            <h2 className="font-heading text-sm font-bold text-txt-0 uppercase tracking-wider flex items-center gap-2">
+              <Tag className="w-3.5 h-3.5 text-lime" />
               <span>Keyword Tags</span>
             </h2>
 
@@ -472,7 +472,7 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={handleAddTag}
               placeholder="Type tag and press Enter..."
-              className="w-full px-4 py-2.5 rounded-xl bg-background-surface border border-border-subtle focus:border-cyan-accent focus:outline-none text-text-primary text-xs font-mono"
+              className="w-full px-4 py-2.5 rounded-xl bg-bg-2/70 border border-line focus:border-lime/70 focus:ring-2 focus:ring-lime/20 hover:border-line-strong transition-[border-color,box-shadow] focus:outline-none text-txt-0 text-xs font-mono"
             />
 
             {tags.length > 0 && (
@@ -480,13 +480,13 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
                 {tags.map((t) => (
                   <span
                     key={t}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-background-elevated border border-border-subtle text-[11px] font-mono text-cyan-accent"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-bg-2 border border-line text-[11px] font-mono text-lime"
                   >
                     <span>{t}</span>
                     <button
                       type="button"
                       onClick={() => removeTag(t)}
-                      className="text-text-muted hover:text-rose-400"
+                      className="text-txt-2 hover:text-danger"
                     >
                       ×
                     </button>
@@ -501,9 +501,9 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
       {/* New Category Modal */}
       {newCategoryModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="max-w-sm w-full p-6 rounded-2xl glass-panel border border-border-glow shadow-neon-blue">
-            <h3 className="font-heading text-base font-bold text-text-primary uppercase mb-4 flex items-center gap-2">
-              <FolderPlus className="w-4 h-4 text-cyan-accent" />
+          <div className="max-w-sm w-full p-5 sm:p-6 rounded-2xl glass-panel-lime shadow-lime-sm">
+            <h3 className="font-heading text-base font-bold text-txt-0 uppercase mb-4 flex items-center gap-2">
+              <FolderPlus className="w-4 h-4 text-lime" />
               <span>Create Category</span>
             </h3>
 
@@ -512,14 +512,14 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               placeholder="e.g. 3D Holograms"
-              className="w-full px-4 py-2.5 rounded-xl bg-background-surface border border-border-subtle focus:border-cyan-accent focus:outline-none text-text-primary text-xs font-mono mb-4"
+              className="w-full px-4 py-2.5 rounded-xl bg-bg-2/70 border border-line focus:border-lime/70 focus:ring-2 focus:ring-lime/20 hover:border-line-strong transition-[border-color,box-shadow] focus:outline-none text-txt-0 text-xs font-mono mb-4"
             />
 
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setNewCategoryModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-background-surface border border-border-subtle text-xs font-mono text-text-secondary hover:text-text-primary"
+                className="px-4 py-2 rounded-xl bg-bg-1 border border-line text-xs font-mono text-txt-1 hover:text-txt-0"
               >
                 Cancel
               </button>
@@ -527,7 +527,7 @@ export function ProductForm({ initialData, mode, secretPath }: ProductFormProps)
                 type="button"
                 onClick={handleCreateCategory}
                 disabled={creatingCategory || !newCatName.trim()}
-                className="px-4 py-2 rounded-xl bg-cyan-blue-gradient text-white text-xs font-mono font-bold uppercase tracking-wider disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-lime-gradient text-bg-0 text-xs font-mono font-bold uppercase tracking-wider disabled:opacity-50"
               >
                 {creatingCategory ? 'Saving...' : 'Add'}
               </button>

@@ -11,6 +11,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { motion } from 'framer-motion';
 
 interface AdminSidebarProps {
   secretPath: string;
@@ -51,28 +52,26 @@ export function AdminSidebar({ secretPath, adminUsername }: AdminSidebarProps) {
   };
 
   return (
-    <aside className="w-64 border-r border-border-subtle bg-background-deep/95 backdrop-blur-xl flex flex-col justify-between h-screen sticky top-0">
+    <aside className="sticky top-0 flex h-screen w-[68px] shrink-0 flex-col justify-between border-r border-line bg-bg-1/70 backdrop-blur-2xl md:w-64">
       <div>
         {/* Brand header */}
-        <div className="h-16 px-6 border-b border-border-subtle flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-cyan-accent p-[1px] shadow-neon-blue">
-            <div className="w-full h-full bg-background-deep rounded-[7px] flex items-center justify-center">
-              <Layers className="w-4 h-4 text-cyan-accent" />
+        <div className="flex h-16 items-center gap-3 border-b border-line px-4 md:px-5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-bg-0 ring-1 ring-lime/40 shadow-lime-sm">
+            <Layers className="h-4 w-4 text-lime" />
+          </span>
+          <div className="hidden md:block">
+            <div className="font-heading text-sm font-bold tracking-tight text-txt-0">
+              CRAFTORA <span className="text-lime">HQ</span>
             </div>
-          </div>
-          <div>
-            <div className="font-heading font-bold text-sm tracking-wider text-text-primary">
-              CRAFTORA <span className="text-cyan-accent">HQ</span>
-            </div>
-            <div className="text-[10px] font-mono text-cyan-accent uppercase tracking-widest flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              ADMIN MATRIX
+            <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-txt-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime motion-safe:animate-pulse" />
+              Admin console
             </div>
           </div>
         </div>
 
         {/* Navigation list */}
-        <div className="p-4 space-y-1.5">
+        <nav aria-label="Admin" className="space-y-1 p-3">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -80,46 +79,62 @@ export function AdminSidebar({ secretPath, adminUsername }: AdminSidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-mono font-medium uppercase tracking-wider transition-all ${
-                  isActive
-                    ? 'bg-cyan-blue-gradient text-white shadow-neon-blue'
-                    : 'text-text-secondary hover:text-cyan-accent hover:bg-background-elevated'
+                title={item.label}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors md:justify-start ${
+                  isActive ? 'text-txt-0' : 'text-txt-1 hover:bg-bg-2/80 hover:text-txt-0'
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{item.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="adminActive"
+                    className="absolute inset-0 rounded-xl border border-line-strong bg-bg-3"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  >
+                    <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-lime shadow-lime-sm" />
+                  </motion.span>
+                )}
+                <Icon className={`relative z-10 h-4 w-4 shrink-0 ${isActive ? 'text-lime' : ''}`} />
+                <span className="relative z-10 hidden md:inline">{item.label}</span>
               </Link>
             );
           })}
-        </div>
+        </nav>
       </div>
 
       {/* Footer controls */}
-      <div className="p-4 border-t border-border-subtle space-y-3">
-        <div className="px-3.5 py-2 rounded-xl bg-background-surface/80 border border-border-subtle flex items-center justify-between text-xs font-mono">
-          <span className="text-text-muted">Operator:</span>
-          <span className="text-cyan-accent font-semibold">{adminUsername}</span>
+      <div className="space-y-2 border-t border-line p-3">
+        <div className="hidden items-center gap-3 rounded-xl border border-line bg-bg-2/60 px-3 py-2.5 md:flex">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lime/15 font-mono text-xs font-semibold uppercase text-lime">
+            {adminUsername.slice(0, 1)}
+          </span>
+          <div className="min-w-0">
+            <div className="label-mono">Operator</div>
+            <div className="truncate text-sm font-medium text-txt-0">{adminUsername}</div>
+          </div>
         </div>
 
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-mono text-text-secondary hover:text-cyan-accent hover:bg-background-elevated transition-colors"
+          title="Public Store"
+          className="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm text-txt-1 transition-colors hover:bg-bg-2/80 hover:text-txt-0 md:justify-between"
         >
           <span className="flex items-center gap-2">
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>Public Store</span>
+            <ExternalLink className="h-4 w-4" />
+            <span className="hidden md:inline">Public Store</span>
           </span>
-          <span className="text-[10px] text-text-muted">↗</span>
+          <span className="hidden text-[10px] text-txt-2 md:inline">↗</span>
         </Link>
 
         <button
           onClick={handleLogout}
           type="button"
-          className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 hover:border-rose-500/40 transition-all"
+          title="Log out"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-danger/25 bg-danger/10 px-3 py-2.5 text-sm text-danger transition-colors hover:border-danger/50 hover:bg-danger/20"
         >
-          <LogOut className="w-4 h-4" />
-          <span>Terminate Session</span>
+          <LogOut className="h-4 w-4" />
+          <span className="hidden md:inline">Terminate Session</span>
         </button>
       </div>
     </aside>

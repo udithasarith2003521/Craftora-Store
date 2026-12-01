@@ -20,13 +20,14 @@ export default function AdminLayout({
   const adminUsername = process.env.ADMIN_USERNAME || 'admin';
 
   return (
-    <div className="min-h-screen flex bg-background-deep text-text-primary">
+    <div className="relative flex min-h-screen bg-bg-0 text-txt-0">
+      <div aria-hidden className="pointer-events-none fixed inset-0 bg-lime-top-glow opacity-60" />
       {/* Sidebar */}
       <AdminSidebar secretPath={secretPath} adminUsername={adminUsername} />
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 overflow-y-auto">
-        <div className="max-w-6xl mx-auto p-6 lg:p-10">
+      <main className="relative min-w-0 flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-10">
           {children}
         </div>
       </main>

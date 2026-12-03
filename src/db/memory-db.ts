@@ -1,4 +1,4 @@
-import { Category, Product, ProductImage, LoginAttempt } from './schema';
+import { Category, Product, ProductImage, LoginAttempt, Prompt } from './schema';
 
 // Initial seed categories
 const initialCategories: Category[] = [
@@ -251,6 +251,73 @@ const initialImages: ProductImage[] = [
   },
 ];
 
+// Initial seed prompts (local dev only)
+const initialPrompts: Prompt[] = [
+  {
+    id: 'b1b2c3d4-0001-4000-8000-000000000001',
+    title: 'Cinematic Neon Street Portrait',
+    slug: 'cinematic-neon-street-portrait',
+    type: 'image',
+    aiTool: 'Nano Banana Pro',
+    prompt:
+      'Cinematic close-up portrait of a young woman standing in a rainy Tokyo alley at night, neon signs reflecting on wet pavement, shallow depth of field, 85mm lens, soft rim light in electric lime and magenta, ultra-detailed skin texture, film grain, moody atmosphere, 4K',
+    negativePrompt: 'blurry, extra fingers, distorted face, watermark, text',
+    description:
+      'Prompt used in the "Neon Portraits" tutorial. Swap the city and colour palette to create your own variations.\n\n[DUMMY SEED DATA - CRAFTORA STORE]',
+    tags: ['portrait', 'neon', 'cinematic'],
+    coverImageUrl:
+      'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=80',
+    images: [],
+    tutorialUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    status: 'published',
+    copyCount: 128,
+    createdAt: new Date(Date.now() - 2 * 24 * 3600 * 1000),
+    updatedAt: new Date(Date.now() - 2 * 24 * 3600 * 1000),
+  },
+  {
+    id: 'b1b2c3d4-0002-4000-8000-000000000002',
+    title: 'Product Photo Background Swap',
+    slug: 'product-photo-background-swap',
+    type: 'edit',
+    aiTool: 'Nano Banana',
+    prompt:
+      'Keep the product exactly as it is. Replace the background with a clean marble tabletop in soft morning sunlight, add a subtle natural shadow under the product, keep original colours and labels sharp and unchanged.',
+    negativePrompt: null,
+    description: 'Upload your product photo first, then paste this prompt.\n\n[DUMMY SEED DATA - CRAFTORA STORE]',
+    tags: ['product', 'background', 'editing'],
+    coverImageUrl:
+      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80',
+    ],
+    tutorialUrl: null,
+    status: 'published',
+    copyCount: 64,
+    createdAt: new Date(Date.now() - 4 * 24 * 3600 * 1000),
+    updatedAt: new Date(Date.now() - 4 * 24 * 3600 * 1000),
+  },
+  {
+    id: 'b1b2c3d4-0003-4000-8000-000000000003',
+    title: 'Drone Shot Over Misty Mountains',
+    slug: 'drone-shot-over-misty-mountains',
+    type: 'video',
+    aiTool: 'Veo 3.1',
+    prompt:
+      'Slow cinematic drone shot gliding over misty tea plantations in the Sri Lankan hills at sunrise, golden light breaking through the clouds, gentle camera push forward, birds flying in the distance, ambient wind and birdsong audio.',
+    negativePrompt: null,
+    description: '8-second clip. Works best in 16:9.\n\n[DUMMY SEED DATA - CRAFTORA STORE]',
+    tags: ['drone', 'landscape', 'sunrise'],
+    coverImageUrl:
+      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+    images: [],
+    tutorialUrl: null,
+    status: 'published',
+    copyCount: 37,
+    createdAt: new Date(Date.now() - 6 * 24 * 3600 * 1000),
+    updatedAt: new Date(Date.now() - 6 * 24 * 3600 * 1000),
+  },
+];
+
 function getTableNameHelper(table: any): string {
   if (!table) return '';
   if (typeof table === 'string') return table;
@@ -270,6 +337,7 @@ export class MemoryDatabase {
   private products: Product[] = [...initialProducts];
   private productImages: ProductImage[] = [...initialImages];
   private loginAttempts: LoginAttempt[] = [];
+  private prompts: Prompt[] = [...initialPrompts];
 
   select(fields?: any) {
     const self = this;
@@ -281,6 +349,7 @@ export class MemoryDatabase {
         else if (tableName === 'products') dataset = [...self.products];
         else if (tableName === 'product_images') dataset = [...self.productImages];
         else if (tableName === 'login_attempts') dataset = [...self.loginAttempts];
+        else if (tableName === 'prompts') dataset = [...self.prompts];
 
         let joined = false;
         let whereFilter: ((item: any) => boolean) | null = null;
@@ -362,6 +431,8 @@ export class MemoryDatabase {
                 self.productImages.push(created);
               } else if (tableName === 'login_attempts') {
                 self.loginAttempts.unshift(created);
+              } else if (tableName === 'prompts') {
+                self.prompts.unshift({ copyCount: 0, tags: [], images: [], ...created });
               }
               createdItems.push(created);
             }
@@ -377,6 +448,7 @@ export class MemoryDatabase {
               else if (tableName === 'product_images') self.productImages.push(created);
               else if (tableName === 'products') self.products.unshift(created);
               else if (tableName === 'categories') self.categories.push(created);
+              else if (tableName === 'prompts') self.prompts.unshift({ copyCount: 0, tags: [], images: [], ...created });
             }
             resolve();
           },
@@ -418,6 +490,26 @@ export class MemoryDatabase {
                     }
                   }
                 }
+                if (tableName === 'prompts') {
+                  for (let i = 0; i < self.prompts.length; i++) {
+                    if (filter(self.prompts[i])) {
+                      const current = self.prompts[i];
+                      const newCopyCount =
+                        typeof updates.copyCount === 'object'
+                          ? current.copyCount + 1
+                          : updates.copyCount !== undefined
+                          ? updates.copyCount
+                          : current.copyCount;
+                      self.prompts[i] = {
+                        ...current,
+                        ...updates,
+                        copyCount: newCopyCount,
+                        updatedAt: updates.updatedAt || current.updatedAt,
+                      };
+                      updatedItems.push(self.prompts[i]);
+                    }
+                  }
+                }
                 return Promise.resolve(updatedItems);
               },
             };
@@ -442,6 +534,8 @@ export class MemoryDatabase {
           }
         } else if (tableName === 'product_images') {
           self.productImages = self.productImages.filter((img) => !filter(img));
+        } else if (tableName === 'prompts') {
+          self.prompts = self.prompts.filter((p) => !filter(p));
         }
         return Promise.resolve();
       },

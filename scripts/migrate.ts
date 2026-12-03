@@ -2,6 +2,7 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 import { neon } from '@neondatabase/serverless';
+import { PROMPTS_TABLE_DDL } from '../src/db/prompts-ddl';
 
 async function migrate() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -63,6 +64,8 @@ async function migrate() {
       success BOOLEAN NOT NULL
     );
   `;
+
+  await sql(PROMPTS_TABLE_DDL);
 
   console.log('\x1b[32m✔ Tables created / verified successfully in Postgres!\x1b[0m');
   process.exit(0);

@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
-import { db } from '@/db';
-import { products, categories } from '@/db/schema';
+import { db, ensurePromptsTable } from '@/db';
+import { products, categories, prompts } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
@@ -51,6 +51,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   } catch (error) {
     console.error('Failed to generate dynamic sitemap:', error);
+  }
+
+  try {
+    await ensurePromptsTable();
+    sitemapEntries.push({
+      url: `${baseUrl}/prompts`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9,
+    });
+    const publishedPrompts = await db
+      .select({ slug: prompts.slug, updatedAt: prompts.updatedAt })
+      .from(prompts)
+      .where(eq(prompts.status, 'published'));
+    for (const p of publishedPrompts) {
+      sitemapEntries.push({
+        url: `${baseUrl}/prompts/${p.slug}`,
+        lastModified: p.updatedAt,
+        changeFrequency: 'weekly',
+        priority: 0.7,
+      });
+    }
+  } catch (error) {
+    console.error('Failed to add prompts to sitemap:', error);
   }
 
   return sitemapEntries;

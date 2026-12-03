@@ -67,6 +67,11 @@ export function Footer() {
                   Popular Downloads
                 </a>
               </li>
+              <li>
+                <Link href="/prompts" className="hover:text-lime transition-colors">
+                  Prompt Library
+                </Link>
+              </li>
             </ul>
           </div>
 

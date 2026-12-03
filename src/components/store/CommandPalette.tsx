@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Command } from 'cmdk';
-import { ArrowRight, CornerDownLeft, LayoutGrid, Search, Sparkles, Store } from 'lucide-react';
+import { ArrowRight, CornerDownLeft, LayoutGrid, Search, Sparkles, Store, Wand2 } from 'lucide-react';
 
 /** Event name StoreClient listens to (keeps search state inside StoreClient). */
 export const SEARCH_EVENT = 'craftora:search';
@@ -15,6 +15,7 @@ const LINKS = [
   { name: 'Store', href: '/', icon: Store },
   { name: 'Categories', href: '/#categories', icon: LayoutGrid },
   { name: 'Featured', href: '/#featured', icon: Sparkles },
+  { name: 'Prompt Library', href: '/prompts', icon: Wand2 },
 ];
 
 interface CommandPaletteProps {

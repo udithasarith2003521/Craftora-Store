@@ -31,3 +31,43 @@ export const productSchema = z.object({
 });
 
 export type ProductInput = z.infer<typeof productSchema>;
+
+export const PROMPT_TYPES = ['image', 'edit', 'video', 'other'] as const;
+export type PromptType = (typeof PROMPT_TYPES)[number];
+
+const optionalText = z
+  .string()
+  .trim()
+  .optional()
+  .nullable()
+  .transform((v) => (v ? v : null));
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .optional()
+  .nullable()
+  .transform((v) => (v ? v : null))
+  .refine((v) => v === null || /^https?:\/\//i.test(v), 'Links must start with http:// or https://');
+
+export const promptSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required').max(255, 'Title too long'),
+  slug: z
+    .string()
+    .trim()
+    .min(1, 'Slug is required')
+    .max(255, 'Slug too long')
+    .regex(/^[a-z0-9-_]+$/i, 'Slug can only contain letters, numbers and dashes'),
+  type: z.enum(PROMPT_TYPES).default('image'),
+  aiTool: optionalText.refine((v) => v === null || v.length <= 100, 'AI tool name too long'),
+  prompt: z.string().trim().min(1, 'Prompt text is required'),
+  negativePrompt: optionalText,
+  description: optionalText,
+  tags: z.array(z.string().trim().min(1)).default([]),
+  coverImageUrl: optionalUrl,
+  images: z.array(z.string().url()).max(10, 'Maximum 10 images').default([]),
+  tutorialUrl: optionalUrl,
+  status: z.enum(['published', 'draft']).default('published'),
+});
+
+export type PromptInput = z.infer<typeof promptSchema>;

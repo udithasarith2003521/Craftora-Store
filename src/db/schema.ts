@@ -42,6 +42,26 @@ export const loginAttempts = pgTable('login_attempts', {
   success: boolean('success').notNull(),
 });
 
+// Prompt library (image / image-edit / video prompts shared from tutorials)
+export const prompts = pgTable('prompts', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  title: varchar('title', { length: 255 }).notNull(),
+  slug: varchar('slug', { length: 255 }).notNull().unique(),
+  type: varchar('type', { length: 20 }).notNull().default('image'), // 'image' | 'edit' | 'video' | 'other'
+  aiTool: varchar('ai_tool', { length: 100 }),
+  prompt: text('prompt').notNull(),
+  negativePrompt: text('negative_prompt'),
+  description: text('description'),
+  tags: text('tags').array().default([]),
+  coverImageUrl: text('cover_image_url'),
+  images: text('images').array().default([]),
+  tutorialUrl: text('tutorial_url'),
+  status: varchar('status', { length: 20 }).notNull().default('published'), // 'published' | 'draft'
+  copyCount: integer('copy_count').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 // Drizzle relations
 export const categoriesRelations = relations(categories, ({ many }) => ({
   products: many(products),
@@ -69,3 +89,5 @@ export type NewProduct = typeof products.$inferInsert;
 export type ProductImage = typeof productImages.$inferSelect;
 export type NewProductImage = typeof productImages.$inferInsert;
 export type LoginAttempt = typeof loginAttempts.$inferSelect;
+export type Prompt = typeof prompts.$inferSelect;
+export type NewPrompt = typeof prompts.$inferInsert;

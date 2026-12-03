@@ -9,6 +9,8 @@ import {
   ExternalLink,
   LogOut,
   Layers,
+  Wand2,
+  FilePlus2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
@@ -36,6 +38,16 @@ export function AdminSidebar({ secretPath, adminUsername }: AdminSidebarProps) {
       label: 'Add Product',
       icon: PlusCircle,
       href: `/${secretPath}/products/new`,
+    },
+    {
+      label: 'Prompts',
+      icon: Wand2,
+      href: `/${secretPath}/prompts`,
+    },
+    {
+      label: 'Add Prompt',
+      icon: FilePlus2,
+      href: `/${secretPath}/prompts/new`,
     },
   ];
 

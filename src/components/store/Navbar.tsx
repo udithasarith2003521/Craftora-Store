@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { name: 'Store', href: '/' },
   { name: 'Categories', href: '/#categories' },
   { name: 'Featured', href: '/#featured' },
+  { name: 'Prompts', href: '/prompts' },
 ];
 
 export function Navbar({ onSearchClick }: NavbarProps) {

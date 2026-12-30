@@ -10,6 +10,8 @@ export interface DeviceTier {
   finePointer: boolean;
   /** phones, tablets, few CPU cores, low memory or data-saver */
   lowPower: boolean;
+  /** too weak (or data-saver on) for any WebGL, even the lite scene */
+  minimal: boolean;
   webgl: boolean;
 }
 
@@ -18,6 +20,7 @@ const LITE: DeviceTier = {
   reducedMotion: true,
   finePointer: false,
   lowPower: true,
+  minimal: true,
   webgl: false,
 };
 
@@ -55,6 +58,7 @@ export function useDeviceTier(): DeviceTier {
         reducedMotion: rm.matches,
         finePointer: fp.matches,
         lowPower: small || !fp.matches || cores <= 4 || memory <= 4 || saveData,
+        minimal: saveData || cores <= 2 || memory <= 2,
         webgl: detectWebGL(),
       });
     };

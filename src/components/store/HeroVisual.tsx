@@ -22,7 +22,7 @@ class WebGLBoundary extends Component<{ children: ReactNode; fallback: ReactNode
   }
 }
 
-/** Static stacked-layers mark — used while 3D loads and on phones / low-power / reduced motion. */
+/** Static stacked-layers mark — used while 3D loads, and for reduced motion / data-saver / no WebGL. */
 export function StaticLayers({ animate = true }: { animate?: boolean }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center">
@@ -61,7 +61,7 @@ export function StaticLayers({ animate = true }: { animate?: boolean }) {
 }
 
 /**
- * Lazy-loads the WebGL scene after first paint on capable desktops,
+ * Lazy-loads the WebGL scene after first paint (lite version on phones),
  * pauses it when off-screen or the tab is hidden.
  */
 export function HeroVisual({ className = '' }: { className?: string }) {
@@ -73,14 +73,14 @@ export function HeroVisual({ className = '' }: { className?: string }) {
   const [mountScene, setMountScene] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
 
-  const use3D = tier.ready && tier.webgl && !tier.reducedMotion && !tier.lowPower;
+  const use3D = tier.ready && tier.webgl && !tier.reducedMotion && !tier.minimal;
 
   // defer the heavy chunk until the browser is idle (keeps LCP fast)
   useEffect(() => {
     if (!use3D) return;
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
     const id = w.requestIdleCallback
-      ? w.requestIdleCallback(() => setMountScene(true))
+      ? w.requestIdleCallback(() => setMountScene(true), { timeout: 1500 })
       : window.setTimeout(() => setMountScene(true), 300);
     return () => {
       if (!w.requestIdleCallback) window.clearTimeout(id);
@@ -94,6 +94,7 @@ export function HeroVisual({ className = '' }: { className?: string }) {
     if (el) io.observe(el);
     const onVis = () => setTabVisible(!document.hidden);
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return; // parallax is for the mouse; touch scrolls
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
@@ -105,13 +106,6 @@ export function HeroVisual({ className = '' }: { className?: string }) {
       window.removeEventListener('pointermove', onMove);
     };
   }, [use3D]);
-
-  // give the canvas a moment to compile shaders before cross-fading
-  useEffect(() => {
-    if (!mountScene) return;
-    const t = window.setTimeout(() => setSceneReady(true), 450);
-    return () => window.clearTimeout(t);
-  }, [mountScene]);
 
   return (
     <div ref={wrap} className={className} aria-hidden>
@@ -133,7 +127,12 @@ export function HeroVisual({ className = '' }: { className?: string }) {
           }}
         >
           <WebGLBoundary fallback={<StaticLayers />}>
-            <Scene3D pointer={pointer} active={inView && tabVisible} />
+            <Scene3D
+              pointer={pointer}
+              active={inView && tabVisible}
+              lite={tier.lowPower}
+              onReady={() => setSceneReady(true)}
+            />
           </WebGLBoundary>
         </div>
       )}
